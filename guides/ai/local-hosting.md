@@ -216,5 +216,5 @@ flowchart TD
 ## Related Documentation
 
 - [Streaming Guide](../streaming/streaming.md) - For streaming content locally
-- [Technical Specs](../../specs/) - For model architecture details
-- [Setup Guides](../../setup/) - For initial environment setup
+- [Technical Specs](../../specs/readme.md) - For model architecture details
+- [Setup Guides](../setup/readme.md) - For initial environment setup
