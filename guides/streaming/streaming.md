@@ -8,6 +8,39 @@ This guide will walk you through setting up a powerful and open-source game stre
 -   **[Moonlight](https://moonlight-stream.org/)**: This is the client application you'll install on your other devices (like a laptop, phone, or even a smart TV). It receives the video stream from Sunshine, allowing you to see and control your host PC remotely with very low latency.
 -   **[Playnite](https://playnite.link/) (Optional but Recommended)**: This is a unified game library launcher. By launching Playnite through Sunshine, you can access all your games from any storefront (Steam, Epic, GOG, etc.) in one clean interface on your client device, rather than adding each game individually to Sunshine.
 
+### Architecture Overview
+
+Here's a visual representation of how the streaming setup works:
+
+```mermaid
+flowchart TB
+    subgraph HostPC["🖥️ Host PC (Gaming Computer)"]
+        direction TB
+        Sunshine["Sunshine Server<br/>localhost:47990"]
+        Games["🎮 Games Library<br/>(Steam, Epic, GOG, etc.)"]
+        Playnite["Playnite<br/>(Optional)"]
+    end
+
+    subgraph Network["🌐 Local Network<br/>(5GHz Wi-Fi or Ethernet)"]
+        direction TB
+        Router["Router"]
+    end
+
+    subgraph ClientDevice["📱 Client Device<br/>(Laptop, Phone, TV)"]
+        direction TB
+        Moonlight["Moonlight Client"]
+        Display["📺 Display"]
+        Input["⌨️ Keyboard/Mouse/Controller"]
+    end
+
+    Games -->|Captured Video/Audio| Sunshine
+    Playnite -.->|Launchable App| Sunshine
+    Sunshine -->|Encoded Stream| Router
+    Router -->|Decoded Stream| Moonlight
+    Moonlight --> Display
+    Moonlight --> Input
+ ```
+
 ---
 
 ## Step 1: Configure the Host PC (Your Gaming Computer)

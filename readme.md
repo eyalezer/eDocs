@@ -14,9 +14,12 @@ If you are looking for a specific guide, please check the list of key documents 
 
 ### Directory Structure
 
-
-*   `/guides`: Step-by-step tutorials and setup instructions.
-*   `/technical-specs`: Detailed technical specifications for our projects.
+-   `/guides/ai`: AI-related guides (local model hosting, etc.)
+-   `/guides/setup`: Step-by-step setup and installation tutorials
+-   `/guides/tools`: Tool-specific documentation and usage guides
+-   `/guides/streaming`: Streaming-related guides and tutorials
+-   `/specs`: Detailed technical specifications for projects
+-   `/notes`: Quick notes and reference material
 
 ---
 
@@ -24,7 +27,8 @@ If you are looking for a specific guide, please check the list of key documents 
 
 Here are some of the most frequently accessed documents. Add new important guides to this list as they are created.
 
-*   **[Guide: Sunshine & Moonlight Local Streaming Guide](https://github.com/eyalezer/eDocs/blob/main/guides/streaming.md)**
+*   **[Guide: Sunshine & Moonlight Local Streaming Guide](guides/streaming/streaming.md)**
+*   **[Guide: Local AI Model Hosting with TurboQuant](guides/ai/local-hosting.md)**
 *   *(More documents will be linked here)*
 
 ---
@@ -34,7 +38,7 @@ Here are some of the most frequently accessed documents. Add new important guide
 Contributions are welcome! If you find something that is out of date, unclear, or missing, please feel free to open an issue or submit a pull request.
 
 1.  **Clone the repository** to your local machine.
-2.  **Create or edit** the relevant Markdown (`.md`) file.
+2.  **Create or edit** the relevant Markdown (`.md`) file in the appropriate folder.
 3.  **Commit your changes** with a clear and descriptive message.
 4.  **Push your changes** and open a pull request for review.
 
