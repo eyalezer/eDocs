@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-ha-style="document">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eDocs — Guides Home</title>
+<script>(function(){var t=null;try{t=localStorage.getItem('edocs-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#a03b00; --primary-container:#c94c00; --primary-fixed:#ffdbcd;
+  --on-primary:#ffffff; --accent-glow:#E8400D;
+  --secondary-container:#7b40e0; --tertiary:#4d44e3; --accent-cyan:#00D4FF;
+  --bg:#fff8f6; --surface:#fff8f6; --surface-container-lowest:#ffffff; --surface-container-low:#fbf2ef;
+  --surface-container:#f5ece9; --surface-container-high:#efe6e3;
+  --fg-1:#1e1b19; --fg-2:#594138; --fg-muted:#8d7166;
+  --border:rgba(0,0,0,0.06); --border-strong:rgba(0,0,0,0.12);
+  --green:#10b981; --blue:#3b82f6; --yellow:#f59e0b; --red:#ef4444;
+  --font-headline:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --font-body:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;
+  --font-mono:'SF Mono','Menlo',ui-monospace,monospace;
+  --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px; --space-xl:20px;
+  --space-2xl:24px; --space-3xl:32px; --space-4xl:48px; --space-5xl:64px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:20px; --radius-2xl:28px; --radius-pill:9999px;
+  --shadow-sm:0 1px 2px rgba(30,27,25,0.04); --shadow-md:0 4px 12px rgba(30,27,25,0.08);
+  --shadow-lg:0 8px 24px rgba(30,27,25,0.12); --shadow-accent:0 8px 24px rgba(160,59,0,0.15);
+  --gradient-primary:linear-gradient(135deg,#a03b00 0%,#c94c00 100%);
+  --gradient-text:linear-gradient(135deg,#a03b00 0%,#7b40e0 100%);
+}
+:root[data-theme="dark"]{
+    --bg:#060B18; --surface:#0B1426; --surface-container-lowest:#101D35; --surface-container-low:#101D35;
+    --surface-container:#162544; --surface-container-high:#1c2d52;
+    --fg-1:#F8FAFC; --fg-2:#CBD5E1; --fg-muted:#8296b0;
+    --gradient-text:linear-gradient(135deg,#FF8A5C 0%,#B79CFF 100%);
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+    --primary:#FF6B35; --primary-fixed:#3d1a08; --accent-glow:#00D4FF;
+    --shadow-md:0 4px 12px rgba(0,0,0,0.4); --shadow-lg:0 8px 24px rgba(0,0,0,0.5);
+    --shadow-accent:0 8px 24px rgba(255,107,53,0.2);
+}
+
+/* Shared theme toggle (same control on every eDocs page) */
+.theme-toggle{
+  position:fixed;right:20px;bottom:20px;z-index:100;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:var(--radius-pill);
+  border:1px solid var(--border-strong);
+  background:var(--surface-container-lowest);color:var(--fg-1);
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;
+  box-shadow:var(--shadow-md);cursor:pointer;
+}
+.theme-toggle:hover{border-color:var(--primary);color:var(--primary)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  background:var(--bg); color:var(--fg-1); font-family:var(--font-body);
+  font-size:15.5px; line-height:1.6; overflow-x:hidden;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-sm)}
+
+.shell{max-width:1080px;margin:0 auto;padding:0 var(--space-2xl)}
+
+/* ---------- Cover ---------- */
+.cover{padding:var(--space-5xl) 0 var(--space-4xl);border-bottom:3px double var(--border-strong)}
+.kicker{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-muted);margin-bottom:var(--space-lg);
+}
+.cover h1{
+  font-family:var(--font-headline);font-weight:700;letter-spacing:-.03em;
+  font-size:clamp(36px,6vw,64px);line-height:1.05;margin-bottom:var(--space-lg);
+}
+.cover h1 .grad{background:var(--gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p.lede{max-width:56ch;color:var(--fg-2);font-size:17px;margin-bottom:var(--space-2xl)}
+.cover .meta{font-family:var(--font-mono);font-size:12px;color:var(--fg-muted)}
+
+/* ---------- Guide cards ---------- */
+.guides{padding:var(--space-4xl) 0}
+.section-label{
+  font-family:var(--font-headline);font-size:13px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--fg-muted);margin-bottom:var(--space-xl);
+}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2xl)}
+.guide-card{
+  display:flex;flex-direction:column;gap:var(--space-lg);
+  padding:var(--space-3xl);background:var(--surface-container-lowest);
+  border:1px solid var(--border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-md);
+  transition:transform .2s cubic-bezier(.4,0,.2,1),box-shadow .2s;
+  color:inherit;
+}
+.guide-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);text-decoration:none}
+.guide-card .icon{
+  width:56px;height:56px;display:grid;place-items:center;font-size:26px;
+  background:var(--gradient-primary);border-radius:var(--radius-xl);color:#fff;
+  box-shadow:var(--shadow-accent);
+}
+.guide-card h2{font-family:var(--font-headline);font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.guide-card .desc{color:var(--fg-2);font-size:14.5px;flex-grow:1}
+.guide-card .badges{display:flex;gap:var(--space-sm);flex-wrap:wrap}
+.badge{
+  font-family:var(--font-mono);font-size:11px;padding:3px 10px;border-radius:var(--radius-pill);
+  background:var(--surface-container);color:var(--fg-2);
+}
+.badge.hot{background:var(--primary-fixed);color:var(--primary);font-weight:700}
+.guide-card .open{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:var(--space-sm);
+  padding:10px 22px;border-radius:var(--radius-pill);
+  background:var(--gradient-primary);color:#fff;font-weight:700;font-size:14px;
+  box-shadow:var(--shadow-accent);
+}
+.guide-card:hover .open{text-decoration:none}
+.guide-card .open .arr{transition:transform .2s}
+.guide-card:hover .open .arr{transform:translateX(3px)}
+.guide-card .src{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-muted)}
+
+/* ---------- Repo strip ---------- */
+.repo-strip{
+  margin:var(--space-2xl) 0 var(--space-5xl);
+  padding:var(--space-2xl) var(--space-3xl);
+  background:var(--surface-container-low);border:1px solid var(--border);
+  border-radius:var(--radius-2xl);
+  display:flex;flex-wrap:wrap;gap:var(--space-xl) var(--space-4xl);align-items:center;justify-content:space-between;
+}
+.repo-strip .facts{display:flex;gap:var(--space-3xl);flex-wrap:wrap}
+.fact .n{font-family:var(--font-headline);font-size:22px;font-weight:700;letter-spacing:-.02em}
+.fact .l{font-size:12px;color:var(--fg-muted)}
+.repo-strip details{max-width:100%}
+.repo-strip summary{
+  cursor:pointer;font-weight:700;font-size:13.5px;color:var(--fg-2);
+  padding:8px 16px;background:var(--surface-container-lowest);
+  border:1px solid var(--border);border-radius:var(--radius-pill);list-style:none;
+}
+.repo-strip summary::-webkit-details-marker{display:none}
+.repo-strip summary::after{content:" +";color:var(--primary)}
+.repo-strip details[open] summary::after{content:" –"}
+.repo-strip .panel{
+  margin-top:var(--space-lg);padding:var(--space-xl);
+  background:var(--surface-container-lowest);border:1px solid var(--border);
+  border-radius:var(--radius-xl);font-size:13.5px;color:var(--fg-2);
+}
+.repo-strip .panel ul{padding-left:20px;display:grid;gap:var(--space-sm)}
+.repo-strip .panel code{font-family:var(--font-mono);font-size:12px;background:var(--surface-container);padding:1px 6px;border-radius:var(--radius-sm)}
+
+footer{
+  padding:var(--space-2xl) 0 var(--space-4xl);
+  border-top:1px solid var(--border);
+  font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);
+  display:flex;justify-content:space-between;gap:var(--space-lg);flex-wrap:wrap;
+}
+
+@media (max-width:820px){
+  .guide-grid{grid-template-columns:1fr}
+  .cover{padding-top:var(--space-4xl)}
+}
+</style>
+</head>
+<body>
+
+<main class="shell">
+
+  <header class="cover">
+    <p class="kicker">eDocs · Personal Documentation</p>
+    <h1>Pick a guide.<br><span class="grad">Get it running.</span></h1>
+    <p class="lede">Field-tested setup guides, each taking you from a blank machine to a working system — no fluff, exact commands, known pitfalls flagged.</p>
+    <p class="meta">guides/ · markdown sources kept in repo</p>
+  </header>
+
+  <section class="guides" aria-label="Guides">
+    <p class="section-label">Start here</p>
+    <div class="guide-grid">
+
+      <a class="guide-card" href="guides/streaming/output.html">
+        <span class="icon" aria-hidden="true">🖥️</span>
+        <h2>Stream Your PC Anywhere</h2>
+        <p class="desc">Sunshine on the host, Moonlight on every device. An interactive lab: walk the 5 setup steps, watch the stream travel the wire, and tune bitrate against your network before you touch real hardware.</p>
+        <div class="badges">
+          <span class="badge hot">Interactive lab</span>
+          <span class="badge">Game streaming</span>
+          <span class="badge">~10 min</span>
+        </div>
+        <span class="open">Open guide <span class="arr">→</span></span>
+        <span class="src">source: guides/streaming/streaming.md</span>
+      </a>
+
+      <a class="guide-card" href="guides/ai/output.html">
+        <span class="icon" aria-hidden="true">🧠</span>
+        <h2>Local AI Model Hosting</h2>
+        <p class="desc">Compile upstream llama.cpp with CUDA, host an OpenAI-compatible server, and consume it with pi and Pendant in VS Code. Covers MoE models like Qwen4-35B-A3B — and when Strata beats llama.cpp.</p>
+        <div class="badges">
+          <span class="badge hot">Longform reader</span>
+          <span class="badge">Local LLMs · CUDA</span>
+          <span class="badge">~15 min</span>
+        </div>
+        <span class="open">Open guide <span class="arr">→</span></span>
+        <span class="src">source: guides/ai/local-hosting.md</span>
+      </a>
+
+      <a class="guide-card" href="guides/homelab/homelab.md">
+        <span class="icon" aria-hidden="true">🏠</span>
+        <h2>Self-Hosting on a Raspberry Pi</h2>
+        <p class="desc">One Docker Compose tree: Pi-hole DNS, a plain-HTTP reverse proxy behind clean *.home names, downloads, DLNA, file shares, and a dashboard — plus the DNS-records step everyone skips.</p>
+        <div class="badges">
+          <span class="badge hot">Markdown</span>
+          <span class="badge">Docker Compose · Pi</span>
+          <span class="badge">~12 min</span>
+        </div>
+        <span class="open">Open guide <span class="arr">→</span></span>
+        <span class="src">source: guides/homelab/homelab.md</span>
+      </a>
+
+    </div>
+
+    <div class="repo-strip">
+      <div class="facts">
+        <div class="fact"><div class="n">3</div><div class="l">published guides</div></div>
+        <div class="fact"><div class="n">2</div><div class="l">planned slots (setup · tools)</div></div>
+        <div class="fact"><div class="n">0</div><div class="l">broken links</div></div>
+      </div>
+      <details>
+        <summary>Repository status</summary>
+        <div class="panel">
+          <ul>
+            <li>Structure: <code>guides/</code> (streaming ✓, ai ✓, homelab ✓, setup · tools are stubs), <code>notes/</code>, <code>specs/</code></li>
+            <li>Next guides to write: CUDA Toolkit setup for <code>guides/setup/</code>, <code>nvidia-smi</code> verification for <code>guides/tools/</code></li>
+            <li>Open TODOs live in the AI guide's “Next steps” section</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <span>eDocs — read the source with <a href="readme.md">readme.md</a></span>
+    <span>guides render to HTML via the html-anything skill</span>
+  </footer>
+
+</main>
+
+<button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+<script>
+(function () {
+  var b = document.querySelector('.theme-toggle');
+  function label() {
+    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+    b.textContent = d ? '☀ Light' : '☾ Dark';
+    b.setAttribute('aria-pressed', d ? 'true' : 'false');
+  }
+  b.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('edocs-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+</body>
+</html>

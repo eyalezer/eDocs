@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en" data-ha-style="kami-reading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local AI Model Hosting Guide — eDocs</title>
+<script>(function(){var t=null;try{t=localStorage.getItem('edocs-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Shared eDocs theme (same tokens as home + streaming guide) ===== */
+:root {
+  --bg: #fff8f6;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fbf2ef;
+  --surface-container: #f5ece9;
+  --fg-1: #1e1b19;
+  --fg-2: #594138;
+  --fg-muted: #8d7166;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --primary: #a03b00;
+  --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
+  /* Kami aliases mapped onto the shared tokens */
+  --parchment: var(--bg);
+  --ivory: var(--surface-container-low);
+  --sand: var(--surface-container);
+  --border-soft: var(--border);
+  --brand: var(--primary);
+  --brand-tint: #fbe9e0;
+  --brand-tint-strong: #f3d5c5;
+  --near-black: var(--fg-1);
+  --dark-warm: var(--fg-2);
+  --olive: var(--fg-2);
+  --stone: var(--fg-muted);
+  --serif: var(--font-body);
+  --sans: var(--font-body);
+  --mono: var(--font-mono);
+}
+:root[data-theme="dark"] {
+  --bg: #060B18;
+  --surface-container-lowest: #101D35;
+  --surface-container-low: #0B1426;
+  --surface-container: #162544;
+  --fg-1: #F8FAFC;
+  --fg-2: #CBD5E1;
+  --fg-muted: #8296b0;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --primary: #FF6B35;
+  --brand-tint: rgba(255, 107, 53, 0.12);
+  --brand-tint-strong: rgba(255, 107, 53, 0.30);
+}
+h1, h2, h3 { font-family: var(--font-headline); letter-spacing: -0.015em; }
+
+/* Shared theme toggle (same control on every eDocs page) */
+.theme-toggle{
+  position:fixed;right:20px;bottom:20px;z-index:100;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:9999px;
+  border:1px solid var(--border-strong);
+  background:var(--surface-container-lowest);color:var(--fg-1);
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;
+  box-shadow:0 4px 12px rgba(0,0,0,.14);cursor:pointer;
+}
+.theme-toggle:hover{border-color:var(--primary);color:var(--primary)}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--parchment);
+  color: var(--near-black);
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kami-reader {
+  max-width: 1080px; /* same shell width as the eDocs home page */
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+.kami-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: transparent;
+  z-index: 50;
+}
+.kami-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--brand);
+}
+
+.kami-cover {
+  padding: 72px 0 36px;
+  border-bottom: 1px solid var(--border);
+}
+.kami-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin: 0 0 20px;
+}
+.kami-cover h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5.5vw, 46px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.kami-lede {
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--dark-warm);
+  max-width: 62ch;
+}
+.kami-inkline {
+  width: 64px;
+  height: 2px;
+  background: var(--brand);
+  margin: 0 0 20px;
+}
+.kami-meta {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--stone);
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.kami-meta a { color: var(--brand); text-decoration: none; border-bottom: 1px solid var(--brand-tint-strong); }
+.kami-meta a:hover { border-bottom-color: var(--brand); }
+
+.kami-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 12.5px;
+}
+.kami-toc a {
+  color: var(--olive);
+  text-decoration: none;
+  padding: 4px 12px;
+  border-right: 1px solid var(--border);
+}
+.kami-toc a:last-child { border-right: 0; }
+.kami-toc a:first-child { padding-left: 0; }
+.kami-toc a:hover { color: var(--brand); }
+
+.kami-page {
+  padding: 52px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+.kami-page:last-of-type { border-bottom: 0; }
+.kami-eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0 0 10px;
+}
+.kami-page h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+.kami-page h3 {
+  margin: 36px 0 8px;
+  font-size: 19px;
+  font-weight: 500;
+}
+.kami-lead {
+  margin: 0 0 18px;
+  font-size: 16.5px;
+  color: var(--dark-warm);
+  max-width: 66ch;
+}
+.kami-page p { max-width: 68ch; margin: 0 0 14px; }
+.kami-page ul, .kami-page ol { max-width: 64ch; margin: 0 0 16px; padding-left: 22px; }
+.kami-page li { margin-bottom: 7px; }
+.kami-page a { color: var(--brand); text-decoration: none; border-bottom: 1px solid var(--brand-tint-strong); }
+.kami-page a:hover { border-bottom-color: var(--brand); }
+.kami-page code, .kami-card code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--brand-tint);
+  color: var(--brand);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.kami-code {
+  margin: 18px 0 22px;
+  background: var(--ivory);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 16px 18px;
+  overflow-x: auto;
+}
+.kami-code pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dark-warm);
+  white-space: pre;
+}
+
+.kami-card {
+  background: var(--ivory);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 18px 20px;
+  margin: 18px 0 22px;
+}
+.kami-card h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--sans);
+  color: var(--near-black);
+}
+.kami-card p, .kami-card li { font-size: 14.5px; }
+.kami-note {
+  border-left: 3px solid var(--brand);
+  background: var(--brand-tint);
+  padding: 12px 16px;
+  margin: 18px 0 22px;
+  font-size: 14.5px;
+  color: var(--dark-warm);
+  max-width: 68ch;
+}
+.kami-tag {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+  background: var(--brand-tint-strong);
+  border-radius: 3px;
+  padding: 2px 8px;
+}
+
+.kami-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+.kami-flow .step {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dark-warm);
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 8px 12px;
+}
+.kami-flow .step.accent { background: var(--brand-tint); border-color: var(--brand-tint-strong); color: var(--brand); }
+.kami-flow .arr { color: var(--stone); font-family: var(--mono); font-size: 13px; }
+.kami-flow .branch { display: flex; flex-direction: column; gap: 6px; }
+.kami-flow .fanout { display: flex; flex-direction: column; gap: 6px; }
+
+.kami-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.kami-table th {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone);
+  text-align: left;
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.kami-table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--dark-warm);
+  vertical-align: top;
+}
+.kami-table tr:last-child td { border-bottom: 0; }
+.kami-table td:first-child { font-family: var(--mono); font-size: 12px; color: var(--brand); }
+
+.kami-source-drawer {
+  margin: 40px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--ivory);
+}
+.kami-source-drawer summary {
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--olive);
+  padding: 14px 18px;
+  list-style: none;
+}
+.kami-source-drawer summary::before { content: "▸ "; color: var(--brand); }
+.kami-source-drawer[open] summary::before { content: "▾ "; }
+.kami-source-drawer .drawer-body { padding: 0 18px 16px; font-size: 14px; color: var(--dark-warm); }
+
+.kami-footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--stone);
+}
+.kami-footer a { color: var(--brand); text-decoration: none; }
+
+@media (max-width: 640px) {
+  .kami-reader { padding: 0 18px 64px; }
+  .kami-cover { padding-top: 48px; }
+  .kami-toc { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="kami-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<main class="kami-reader">
+
+  <header class="kami-cover">
+    <p class="kami-label">eDocs · Guide 02 · Infrastructure</p>
+    <h1>Local AI Model Hosting Guide</h1>
+    <p class="kami-lede">Compile upstream llama.cpp with CUDA, host an OpenAI-compatible server, and consume it with the pi agent and Pendant in VS Code — a private, offline-capable AI stack on your own hardware.</p>
+    <div class="kami-inkline"></div>
+    <p class="kami-meta">
+      <span>Windows 10/11</span>
+      <span>NVIDIA GPU + CUDA 13.5</span>
+      <span>llama.cpp master</span>
+      <span>pi · Pendant · pi-llama-cpp</span>
+      <span>Source: <a href="local-hosting.md">local-hosting.md</a></span>
+    </p>
+  </header>
+
+  <nav class="kami-toc" aria-label="Contents">
+    <a href="#summary">Summary</a>
+    <a href="#why">Why upstream master</a>
+    <a href="#prereq">Prerequisites</a>
+    <a href="#build">Compile</a>
+    <a href="#server">Host</a>
+    <a href="#moe">MoE models</a>
+    <a href="#consume">pi &amp; Pendant</a>
+    <a href="#strata">Strata</a>
+    <a href="#trouble">Troubleshooting</a>
+  </nav>
+
+  <section class="kami-page" id="summary">
+    <p class="kami-eyebrow">Section 01</p>
+    <h2>Executive summary</h2>
+    <p class="kami-lead">The full local-AI flow: compile → host → consume, with the smallest harness that gets the job done.</p>
+    <ul>
+      <li><b>Compiling</b> llama.cpp from upstream <code>master</code> with a tuned CUDA build</li>
+      <li><b>Hosting</b> an OpenAI-compatible inference server (<code>llama-server</code>)</li>
+      <li><b>Consuming</b> it with the <b>pi agent</b> (CLI harness) and <b>Pendant</b> (pi for VS Code), via <code>pi-llama-cpp</code></li>
+      <li><b>Choosing models</b> — recent MoE models like <b>Qwen4-35B-A3B</b></li>
+      <li><b>When to reach for Strata</b> instead of llama.cpp</li>
+    </ul>
+  </section>
+
+  <section class="kami-page" id="why">
+    <p class="kami-eyebrow">Section 02</p>
+    <h2>Why build from upstream <code>master</code></h2>
+    <p class="kami-lead">This guide builds straight from upstream llama.cpp — no forks, no custom branches.</p>
+    <ol>
+      <li><b>Forks cost more than they return.</b> Carrying a customized build means tracking upstream, resolving merge conflicts, and maintaining a bespoke toolchain. For the features a fork adds, that maintenance tax isn't worth it.</li>
+      <li><b>Upstream moves fast.</b> Building from <code>master</code> means current model support (including recent MoE architectures), current performance work, and no merge lag.</li>
+    </ol>
+    <div class="kami-note">Net: standard quantized models + upstream server is the simpler, more capable stack.</div>
+  </section>
+
+  <section class="kami-page" id="prereq">
+    <p class="kami-eyebrow">Section 03</p>
+    <h2>Prerequisites</h2>
+    <ul>
+      <li>Windows 10/11</li>
+      <li>NVIDIA GPU with CUDA support</li>
+      <li>CUDA Toolkit installed (v13.5 used here)</li>
+      <li>Git, Ninja, and Visual Studio Build Tools (LLVM/clang toolchain recommended)</li>
+      <li>Node.js + npm (for the <code>pi-llama-cpp</code> integration)</li>
+    </ul>
+  </section>
+
+  <section class="kami-page" id="build">
+    <p class="kami-eyebrow">Section 04</p>
+    <h2>Compiling llama.cpp</h2>
+
+    <h3>Clone upstream</h3>
+    <div class="kami-code"><pre>git clone https://github.com/ggml-org/llama.cpp.git
+cd llama.cpp
+git checkout master</pre></div>
+
+    <h3>CUDA build</h3>
+    <p>The build is driven by a checked-in script (<code>build-cuda.bat</code>) that pins the toolchain explicitly — avoiding dirty-state and <code>rc.exe</code>/<code>mt.exe</code> resolution failures on Windows.</p>
+    <div class="kami-code"><pre>cmake -B build-cuda -G Ninja ^
+  -DCMAKE_BUILD_TYPE=Release ^
+  -DGGML_CUDA=ON ^
+  -DGGML_RPC=ON ^
+  -DCUDAToolkit_ROOT="C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5" ^
+  -DCMAKE_CUDA_COMPILER=".../CUDA/v13.5/bin/nvcc.exe" ^
+  -DCMAKE_CUDA_ARCHITECTURES=native ^
+  -DCMAKE_C_COMPILER=".../Llvm/x64/bin/clang.exe" ^
+  -DCMAKE_CXX_COMPILER=".../Llvm/x64/bin/clang++.exe" ^
+  -DCMAKE_CUDA_HOST_COMPILER=".../MSVC/.../Hostx64/x64/cl.exe" ^
+  -DCMAKE_C_FLAGS="-march=native -O3 -flto=full" ^
+  -DCMAKE_CXX_FLAGS="-march=native -O3 -flto=full"
+
+cmake --build build-cuda -j 8</pre></div>
+
+    <h3>Where MSVC fits in</h3>
+    <p>A CUDA build needs <b>two compilers working together</b>, and on Windows the split is:</p>
+    <ul>
+      <li><b>clang (LLVM)</b> compiles the regular C/C++ sources — it's what <code>CMAKE_C_COMPILER</code> / <code>CMAKE_CXX_COMPILER</code> point at, and it accepts <code>-march=native</code> and full LTO.</li>
+      <li><b>MSVC's <code>cl.exe</code></b> is the <i>host compiler</i> for nvcc (<code>CMAKE_CUDA_HOST_COMPILER</code>). <code>nvcc.exe</code> doesn't generate host code itself — it shells out to a host compiler for anything that isn't device code, and on Windows that's <code>cl.exe</code> from Visual Studio (Community or Build Tools).</li>
+    </ul>
+    <p>That's why the script pins both paths explicitly: letting CMake guess is the usual source of <code>rc.exe</code>/<code>mt.exe</code> resolution failures and mismatched-compiler errors. You need Visual Studio Build Tools installed even though clang does most of the work — MSVC provides the host side and the runtime.</p>
+
+    <div class="kami-card">
+      <table class="kami-table">
+        <tr><td>-DGGML_CUDA=ON</td><td>CUDA-accelerated inference</td></tr>
+        <tr><td>-DCMAKE_CUDA_ARCHITECTURES=native</td><td>Only build kernels for your exact GPU</td></tr>
+        <tr><td>clang + -march=native -O3 -flto=full</td><td>Faster CPU-side code than MSVC defaults</td></tr>
+        <tr><td>-DLLAMA_OPENSSL=OFF</td><td>Not needed for local serving</td></tr>
+        <tr><td>-DGGML_RPC=ON</td><td>Optional: RPC across machines (multi-GPU rigs)</td></tr>
+      </table>
+    </div>
+
+    <div class="kami-note">The build produces the server at <code>build-cuda\bin\llama-server.exe</code>.</div>
+  </section>
+
+  <section class="kami-page" id="server">
+    <p class="kami-eyebrow">Section 05</p>
+    <h2>Hosting the server</h2>
+
+    <h3>Architecture</h3>
+    <div class="kami-flow" aria-label="GGUF model loads into llama-server, accelerated by GPU with CPU fallback, served on the LAN as an OpenAI-compatible endpoint">
+      <span class="step">GGUF model file</span><span class="arr">→</span>
+      <span class="step accent">llama-server.exe</span><span class="arr">→</span>
+      <span class="branch">
+        <span class="step">NVIDIA GPU</span>
+        <span class="step">CPU fallback</span>
+      </span>
+      <span class="arr">→</span>
+      <span class="step accent">OpenAI API · <pc-ip>:9090</span><span class="arr">→</span>
+      <span class="step">pi / Pendant</span>
+    </div>
+
+    <h3>Serve command (Qwen4-35B-A3B)</h3>
+    <div class="kami-code"><pre>&lt;repo&gt;\build-cuda\bin\llama-server.exe `
+  --model &lt;models-dir&gt;\Qwen4-35B-Q4_K_M\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf `
+  --alias Qwen4 `
+  --mmproj &lt;models-dir&gt;\Qwen4-35B-Q4_K_M\mmproj-BF16.gguf `
+  --host 0.0.0.0 `
+  --port 9090 `
+  --ctx-size 131072 `
+  --n-gpu-layers 99 `
+  --n-cpu-moe 36 `
+  --flash-attn on `
+  --cache-type-k q8_0 `
+  --cache-type-v q8_0 `
+  --threads 8 `
+  --batch-size 2048 `
+  --ubatch-size 512 `
+  --load-mode none `
+  --lazy-mode on `
+  --override-tensor per_layer_token_embd=CPU `
+  --spec-type draft-mtp `
+  --spec-draft-n-max 2</pre></div>
+    <p>(<code>&lt;repo&gt;</code> is your llama.cpp clone, <code>&lt;models-dir&gt;</code> wherever you keep GGUFs — adjust to your layout.)</p>
+
+    <h3>Parameters explained</h3>
+    <div class="kami-card">
+      <table class="kami-table">
+        <tr><td>--model</td><td>First shard of the split GGUF (<code>-00001-of-00002</code>); llama.cpp picks up sibling shards automatically</td></tr>
+        <tr><td>--alias Qwen4</td><td>Model alias clients use to select it</td></tr>
+        <tr><td>--mmproj</td><td>Vision projector (BF16) — enables image input</td></tr>
+        <tr><td>--host 0.0.0.0</td><td>Listen on all interfaces — lets other devices reach the server on your LAN. Use <code>127.0.0.1</code> to keep it strictly local</td></tr>
+        <tr><td>--port 9090</td><td>Server port</td></tr>
+        <tr><td>--ctx-size 131072</td><td>Context window in tokens</td></tr>
+        <tr><td>--n-gpu-layers 99</td><td>Offload all layers to GPU</td></tr>
+        <tr><td>--n-cpu-moe 36</td><td>Keep the MoE weights of the first 36 layers in system RAM — the trick that lets a 35B MoE fit alongside the rest on limited VRAM</td></tr>
+        <tr><td>--flash-attn on</td><td>Flash attention</td></tr>
+        <tr><td>--cache-type-k / --cache-type-v q8_0</td><td>Quantize both KV caches to q8_0 — standard quantization that halves KV memory with no quality cliff</td></tr>
+        <tr><td>--threads 8</td><td>CPU threads for non-offloaded work</td></tr>
+        <tr><td>--batch-size 2048 / --ubatch-size 512</td><td>Batch / micro-batch sizes; conservative micro-batch keeps things stable at 128K context</td></tr>
+        <tr><td>--load-mode none</td><td>Don't keep a spare loaded model around</td></tr>
+        <tr><td>--lazy-mode on</td><td>Lazy model loading — start fast, load weights as needed</td></tr>
+        <tr><td>--override-tensor per_layer_token_embd=CPU</td><td>Pin the per-layer token embedding tensor to CPU</td></tr>
+        <tr><td>--spec-type draft-mtp</td><td>Speculative decoding using the model's built-in MTP (multi-token-prediction) draft head</td></tr>
+        <tr><td>--spec-draft-n-max 2</td><td>Max 2 draft tokens per step</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="kami-page" id="moe">
+    <p class="kami-eyebrow">Section 06</p>
+    <h2>Model choice: MoE models</h2>
+    <p class="kami-lead">Recent daily-driver: <b>Qwen4-35B-A3B</b> — a Mixture-of-Experts model where only ~3B parameters are active per token.</p>
+    <ul>
+      <li><b>Speed of a small model, knowledge of a big one.</b> Active parameters drive decode speed; total parameters drive capability.</li>
+      <li><b>Quantization headroom.</b> MoE experts tolerate <code>Q4_K_M</code> well — quality loss is smaller than on dense models at the same quant.</li>
+      <li><b>Split offload is normal.</b> <code>--n-gpu-layers 99</code> with <code>--n-cpu-moe</code> keeps attention and shared layers on the GPU while MoE experts live in RAM — the balance point for tight-VRAM setups.</li>
+    </ul>
+
+    <p>Downloading GGUFs: search Hugging Face for the model + <code>GGUF</code>, pick <code>Q4_K_M</code> (the balance point), drop it in the models directory. For vision, grab the matching <code>mmproj-*.gguf</code> and pass it with <code>--mmproj</code>.</p>
+  </section>
+
+  <section class="kami-page" id="consume">
+    <p class="kami-eyebrow">Section 07</p>
+    <h2>Consuming: pi and Pendant</h2>
+    <p class="kami-lead">The consumption layer is deliberately minimal. <b>pi</b> is the agent harness — small, efficient, the most useful harness for local models. <b>Pendant</b> is pi for VS Code. Both talk to llama-server through <b>pi-llama-cpp</b>.</p>
+
+    <h3>Point pi at the server</h3>
+    <p>One environment variable is all the wiring there is:</p>
+    <div class="kami-code"><pre>$env:LLAMA_SERVER_URL = "http://<pc-ip>:9090"</pre></div>
+    <p><code>pi-llama-cpp</code> reads <code>LLAMA_SERVER_URL</code> to set up the model information for pi or Pendant — the alias you served (<code>--alias Qwen4</code>) becomes selectable automatically. Use <code>http://127.0.0.1:9090</code> if the agent runs on the same machine as the server; the LAN IP if it doesn't.</p>
+
+    <h3>Pendant (VS Code)</h3>
+    <p>Install the pi extension for VS Code (<b>Pendant</b>). It uses the same provider configuration as the CLI — once the server is running, the agent works identically inside the editor. No separate endpoint config, no Copilot bridge.</p>
+
+    <h3>Full flow</h3>
+    <div class="kami-flow" aria-label="llama.cpp master builds llama-server, which serves the OpenAI API consumed by pi-llama-cpp, feeding both the pi CLI and Pendant in VS Code">
+      <span class="step">llama.cpp master</span><span class="arr">→ build-cuda →</span>
+      <span class="step accent">llama-server.exe</span><span class="arr">→ API :9090 →</span>
+      <span class="step">pi-llama-cpp</span><span class="arr">→</span>
+      <span class="fanout">
+        <span class="step">pi agent CLI</span>
+        <span class="step">Pendant in VS Code</span>
+      </span>
+    </div>
+    <div class="kami-note">Compile → host → consume. That's the whole pipeline.</div>
+  </section>
+
+  <section class="kami-page" id="strata">
+    <p class="kami-eyebrow">Section 08</p>
+    <h2>When Strata beats llama.cpp</h2>
+    <p class="kami-lead">Strata is a separate inference engine (<a href="https://github.com/Niko1221/Strata">github.com/Niko1221/Strata</a>). It's now used as a CLI — no building involved — which makes it much easier to maintain than a compiled-from-source stack.</p>
+
+    <h3>Install and run (CLI flow)</h3>
+    <div class="kami-code"><pre># Windows — one-liner install, then open a new terminal
+irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex
+
+# Start a model — prompts handle download and first run
+strata launch</pre></div>
+
+    <div class="kami-card">
+      <table class="kami-table">
+        <tr><td>--access local|lan|cloudflare|tailscale · --port N</td><td>Who can reach the server (default <code>http://127.0.0.1:8080</code>)</td></tr>
+        <tr><td>--api-key KEY · --new-key · --no-api-key</td><td>The key clients must send — required in practice beyond localhost</td></tr>
+        <tr><td>--restart</td><td>Stop a running model and start these settings instead</td></tr>
+      </table>
+    </div>
+
+    <h3>Consuming Strata with pi / Pendant</h3>
+    <p>Strata speaks the same OpenAI-compatible shape as llama-server, so the existing <b><code>pi-llama-cpp</code></b> integration works against it unchanged — no separate wiring. Point the same environment variable at Strata's port and <code>pi-llama-cpp</code> sets up the model info for pi or Pendant exactly as it does for llama-server:</p>
+    <div class="kami-code"><pre>$env:LLAMA_SERVER_URL = "http://127.0.0.1:8080"   # Strata's default endpoint</pre></div>
+    <p>The model name Strata reports becomes selectable in pi the same way the <code>--alias</code> does with llama-server. (Strata also ships its own <code>strata connect</code> command that can generate configs for a range of tools, but for pi the <code>pi-llama-cpp</code> + <code>LLAMA_SERVER_URL</code> route is the one that works great — one variable, same as the llama.cpp stack.)</p>
+
+    <h3>Why it can beat llama.cpp</h3>
+    <ul>
+      <li><b>Official packs for the big MoE models.</b> Qwen4-35B-A3B ships as Strata packs sized to the card — Compact 11.5 GB (12 GiB VRAM), Balanced 22.6 GB (24 GiB), Ultra 28.1 GB (32 GiB) — every pack starts on a 6 GiB card.</li>
+      <li><b>Aggressive quantizations that still work.</b> Q2_0 / IQ2_XS sizes run 125B-class models on 12 GB cards at 60–90+ tokens/s — dense-model quality at those sizes is hard to get elsewhere.</li>
+      <li><b>Zero maintenance.</b> The installer handles engines, model packs, and updates — no cmake, no toolchain pinning, no split-shard management.</li>
+    </ul>
+    <div class="kami-note">Rule of thumb: default to llama.cpp when you want control over every flag; reach for Strata when you want the biggest model that fits with the least maintenance.</div>
+  </section>
+
+  <section class="kami-page" id="trouble">
+    <p class="kami-eyebrow">Section 09</p>
+    <h2>Troubleshooting</h2>
+    <div class="kami-card">
+      <table class="kami-table">
+        <tr><td>CUDA not detected</td><td>Verify CUDA Toolkit path; run <code>nvidia-smi</code>; rebuild with correct <code>CUDAToolkit_ROOT</code></td></tr>
+        <tr><td>Out of memory at load</td><td>Lower <code>--ctx-size</code>, use a smaller quant, or switch to Strata's resident-KV mode</td></tr>
+        <tr><td>Slow generation</td><td>Confirm <code>-ngl 99</code> actually offloaded (check the server log); close VRAM-hogging apps</td></tr>
+        <tr><td>Agent can't connect</td><td>Server up on the right port; <code>--host 0.0.0.0</code> if the client is another machine; <code>LLAMA_SERVER_URL</code> matches the served URL</td></tr>
+        <tr><td>Build fails oddly</td><td>Delete <code>build-cuda/</code> entirely and re-run the script — stale caches are the #1 cause on Windows</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li>The server log prints actual offloaded layers and KV memory — read it before blaming the model.</li>
+      <li>Keep <code>ubatch-size</code> conservative (1024) if you see instability at high context sizes.</li>
+    </ul>
+  </section>
+
+  <details class="kami-source-drawer">
+    <summary>Source &amp; evidence</summary>
+    <div class="drawer-body">
+      <p>This page renders <code>guides/ai/local-hosting.md</code>. Commands and flags come from the actual working setup: <code>build-cuda.bat</code> in the llama.cpp repo (CUDA 13.5, clang + MSVC host compiler), the Qwen4-35B-A3B serve command (split shards, q8_0 KV caches, MTP speculative decoding) with local paths generalized to placeholders, and the <code>LLAMA_SERVER_URL</code> environment variable that <code>pi-llama-cpp</code> reads. Strata details reflect the current CLI flow (<code>install.ps1</code>, <code>strata launch</code>) verified against the latest <code>main</code> of Niko1221/Strata.</p>
+    </div>
+  </details>
+
+  <footer class="kami-footer">
+    <p>eDocs · rendered from <a href="local-hosting.md">guides/ai/local-hosting.md</a> · <a href="../../output.html">back to guide home</a></p>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  var bar = document.getElementById("progressBar");
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+<button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+<script>
+(function () {
+  var b = document.querySelector('.theme-toggle');
+  function label() {
+    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+    b.textContent = d ? '☀ Light' : '☾ Dark';
+    b.setAttribute('aria-pressed', d ? 'true' : 'false');
+  }
+  b.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('edocs-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+</body>
+</html>

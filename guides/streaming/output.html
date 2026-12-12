@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en" data-ha-style="teaching">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stream Your PC Anywhere — Interactive Sunshine &amp; Moonlight Lab</title>
+<script>(function(){var t=null;try{t=localStorage.getItem('edocs-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #a03b00;
+  --primary-container: #c94c00;
+  --primary-fixed: #ffdbcd;
+  --primary-fixed-dim: #ffb597;
+  --on-primary: #ffffff;
+  --accent-glow: #E8400D;
+  --secondary: #d5baff;
+  --secondary-container: #7b40e0;
+  --tertiary: #4d44e3;
+  --accent-cyan: #00D4FF;
+  --bg: #fff8f6;
+  --surface: #fff8f6;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fbf2ef;
+  --surface-container: #f5ece9;
+  --surface-container-high: #efe6e3;
+  --fg-1: #1e1b19;
+  --fg-2: #594138;
+  --fg-muted: #8d7166;
+  --border: rgba(0, 0, 0, 0.06);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --outline-variant: #e1bfb2;
+  --green: #10b981;
+  --blue: #3b82f6;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', ui-monospace, monospace;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 48px;
+  --space-5xl: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 1px 2px rgba(30, 27, 25, 0.04);
+  --shadow-md: 0 4px 12px rgba(30, 27, 25, 0.08);
+  --shadow-lg: 0 8px 24px rgba(30, 27, 25, 0.12);
+  --shadow-accent: 0 8px 24px rgba(160, 59, 0, 0.15);
+  --gradient-primary: linear-gradient(135deg, #a03b00 0%, #c94c00 100%);
+  --gradient-hero: linear-gradient(135deg, #a03b00 0%, #7b40e0 100%);
+  --gradient-text: linear-gradient(135deg, #a03b00 0%, #7b40e0 100%);
+  --panel-bg: rgba(255, 255, 255, 0.78);
+  --page-gradient: linear-gradient(135deg, #fff8f6 0%, #fff1eb 55%, #f8eee9 100%);
+}
+
+/* ===== Shared eDocs dark theme (same tokens as home + AI guide) ===== */
+:root[data-theme="dark"] {
+  --bg: #060B18;
+  --surface: #0B1426;
+  --surface-container-lowest: #101D35;
+  --surface-container-low: #101D35;
+  --surface-container: #162544;
+  --surface-container-high: #1c2d52;
+  --fg-1: #F8FAFC;
+  --fg-2: #CBD5E1;
+  --fg-muted: #8296b0;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --outline-variant: rgba(255, 255, 255, 0.14);
+  --primary: #FF6B35;
+  --primary-fixed: #3d1a08;
+  --accent-glow: #00D4FF;
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-accent: 0 8px 24px rgba(255, 107, 53, 0.2);
+  --panel-bg: rgba(16, 29, 53, 0.72);
+  --page-gradient: linear-gradient(135deg, #060B18 0%, #0B1426 55%, #101D35 100%);
+  --gradient-text: linear-gradient(135deg, #FF8A5C 0%, #B79CFF 100%);
+}
+
+/* Shared theme toggle (same control on every eDocs page) */
+.theme-toggle{
+  position:fixed;right:20px;bottom:20px;z-index:100;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:var(--radius-pill);
+  border:1px solid var(--border-strong);
+  background:var(--surface-container-lowest);color:var(--fg-1);
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;
+  box-shadow:var(--shadow-md);cursor:pointer;
+}
+.theme-toggle:hover{border-color:var(--primary);color:var(--primary)}
+.home-link{color:var(--primary);text-decoration:none;font-weight:700}
+.home-link:hover{text-decoration:underline}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+
+body {
+  color: var(--fg-1);
+  background:
+    radial-gradient(circle at 7% 12%, rgba(232, 64, 13, 0.13), transparent 30%),
+    radial-gradient(circle at 90% 16%, rgba(123, 64, 224, 0.12), transparent 32%),
+    var(--page-gradient);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Dark mode: calmer page glows + readable accents (contrast pass) */
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 7% 12%, rgba(232, 64, 13, 0.07), transparent 30%),
+    radial-gradient(circle at 90% 16%, rgba(123, 64, 224, 0.07), transparent 32%),
+    var(--page-gradient);
+}
+/* Middle column: the light "paper" gradient must not survive dark mode */
+:root[data-theme="dark"] .stage-wrap {
+  background:
+    linear-gradient(180deg, rgba(16, 29, 53, 0.6), rgba(11, 20, 38, 0.85)),
+    radial-gradient(circle at 50% 48%, rgba(255, 107, 53, 0.06), transparent 48%);
+}
+:root[data-theme="dark"] .pin-chip { color: #ffffff; }
+:root[data-theme="dark"] .verdict.good { color: #34d399; }
+:root[data-theme="dark"] .verdict.ok { color: #fbbf24; }
+:root[data-theme="dark"] .verdict.bad { color: #f87171; }
+:root[data-theme="dark"] .quiz-btn.correct { color: #34d399; }
+:root[data-theme="dark"] .quiz-btn.wrong { color: #f87171; }
+a { color: var(--primary); }
+
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+
+.studio {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(300px, 380px);
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  overflow: hidden;
+}
+
+.panel {
+  max-width: 100%;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.left-panel, .right-panel {
+  min-height: 0;
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 125, 125, 0.35) transparent;
+}
+.left-panel { gap: var(--space-xl); }
+.left-panel > section,
+.right-panel > section,
+.right-panel > p,
+.stage-header,
+.stage-footer,
+.pipeline-stage { min-width: 0; }
+
+.eyebrow {
+  margin: 0 0 var(--space-sm);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1 {
+  margin-bottom: var(--space-md);
+  font-family: var(--font-headline);
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.gradient-text {
+  color: transparent;
+  background: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.intro {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.mode-card {
+  padding: var(--space-lg);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+.mode-card strong {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-headline);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.mode-card p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.controls { display: grid; gap: var(--space-md); }
+
+.control-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-md);
+  align-items: center;
+}
+.control-row label {
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--surface-container);
+  border-radius: var(--radius-pill);
+}
+.segmented button, .pill-button {
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--fg-2);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+.segmented button.active, .pill-button.active {
+  color: var(--on-primary);
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-accent);
+}
+.pill-button {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface-container-lowest);
+}
+.segmented button:active, .pill-button:active, .step-button:active { transform: scale(0.97); }
+
+.slider-row { display: grid; gap: var(--space-sm); }
+.slider-row .value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  min-height: 32px;
+}
+
+.step-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+.step-button {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-md);
+  color: var(--fg-2);
+  text-align: left;
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.18s, box-shadow 0.18s;
+}
+.step-button:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.step-button.active {
+  color: var(--fg-1);
+  border-color: rgba(201, 76, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(201, 76, 0, 0.15);
+}
+.step-num {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-container);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.step-button.active .step-num {
+  background: var(--gradient-primary);
+  color: var(--on-primary);
+}
+.step-button span:nth-child(2) { font-weight: 800; font-size: 13.5px; }
+
+.stage-wrap {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(246, 251, 251, 0.9)),
+    radial-gradient(circle at 50% 48%, rgba(16, 32, 31, 0.05), transparent 48%);
+}
+.stage-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-xl) 0;
+}
+.stage-header h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: clamp(24px, 3vw, 42px);
+  letter-spacing: -0.04em;
+}
+.stage-header p {
+  max-width: 520px;
+  margin: var(--space-sm) 0 0;
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.scale-note {
+  align-self: flex-start;
+  min-width: 170px;
+  padding: var(--space-md) var(--space-lg);
+  color: var(--fg-2);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- Dark pipeline stage ---------- */
+.pipeline-stage {
+  position: relative;
+  min-height: 0;
+  margin: var(--space-md);
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(circle at 22% 50%, rgba(255, 107, 53, 0.10) 0 14%, transparent 30%),
+    radial-gradient(circle at 80% 50%, rgba(245, 158, 11, 0.08), transparent 34%),
+    linear-gradient(160deg, rgba(6, 11, 24, 0.97), rgba(11, 20, 38, 0.92) 50%, rgba(16, 29, 53, 0.88));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--shadow-lg);
+  display: grid;
+  place-items: center;
+}
+.pipeline-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 1px, transparent 1.3px);
+  background-size: 72px 72px, 118px 118px;
+  background-position: 4px 13px, 34px 52px;
+  pointer-events: none;
+}
+
+.pipeline {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(60px, 0.6fr) minmax(130px, 0.8fr) minmax(60px, 0.6fr) minmax(150px, 1fr);
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  padding: var(--space-3xl) var(--space-2xl);
+}
+
+.node-card {
+  position: relative;
+  padding: var(--space-lg);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(14px);
+  transition: opacity 0.35s, box-shadow 0.35s, border-color 0.35s, transform 0.35s;
+}
+.node-card .node-icon { font-size: 26px; display: block; margin-bottom: var(--space-sm); }
+.node-card strong {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+.node-card small {
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.node-card.dim { opacity: 0.32; }
+.node-card.hot {
+  border-color: rgba(245, 158, 11, 0.65);
+  box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18), 0 0 44px rgba(245, 158, 11, 0.25);
+  transform: translateY(-3px);
+}
+
+.sub-boxes {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.sub-box {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.78);
+  transition: opacity 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+.sub-box b { display: block; font-size: 12px; color: rgba(255,255,255,0.92); }
+.sub-box.dim { opacity: 0.3; }
+.sub-box.hot {
+  border-color: rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.14);
+}
+
+.link {
+  position: relative;
+  height: 64px;
+  align-self: center;
+  transition: opacity 0.35s;
+}
+.link.dim { opacity: 0.25; }
+.link .wire {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(0, 212, 255, 0.55), rgba(123, 64, 224, 0.85));
+}
+.link .wire-back {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 40px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(245, 158, 11, 0.65) 0 7px, transparent 7px 13px);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.link .wire-back.on { opacity: 1; }
+.link .link-label {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.66);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stream-dot {
+  position: absolute;
+  top: 19px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.9);
+  animation: flow 1.6s linear infinite;
+}
+.stream-dot.d2 { animation-delay: 0.53s; }
+.stream-dot.d3 { animation-delay: 1.06s; }
+.input-dot {
+  position: absolute;
+  top: 38px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--secondary-container);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+  animation: flowback 2.1s linear infinite;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.input-dot.on { opacity: 1; }
+.input-dot.d2 { animation-delay: 0.7s; }
+.input-dot.d3 { animation-delay: 1.4s; }
+.link.paused .stream-dot, .link.paused .input-dot { animation-play-state: paused; }
+
+@keyframes flow {
+  from { left: 2%; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { left: 94%; opacity: 0; }
+}
+@keyframes flowback {
+  from { left: 94%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { left: 2%; opacity: 0; }
+}
+
+.pin-chip {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%) scale(0.8);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--secondary-container);
+  color: #241300;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
+  opacity: 0;
+  transition: opacity 0.35s, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  z-index: 5;
+}
+.pin-chip.on { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.focus-card {
+  position: absolute;
+  left: var(--space-xl);
+  bottom: var(--space-xl);
+  z-index: 5;
+  width: min(400px, calc(100% - 40px));
+  padding: var(--space-lg);
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(18px);
+}
+.focus-card span {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: rgba(204, 251, 241, 0.88);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.focus-card strong {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-headline);
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.focus-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.stage-footer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  padding: 0 var(--space-xl) var(--space-xl);
+}
+.mini-stat {
+  padding: var(--space-lg);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+.mini-stat span {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.mini-stat strong {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Right inspector ---------- */
+.right-panel { gap: var(--space-lg); }
+
+.inspector-top { display: grid; gap: var(--space-sm); }
+.inspector-top h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.kind-pill {
+  display: inline-flex;
+  align-self: start;
+  margin-top: var(--space-xs);
+  padding: 6px 10px;
+  color: var(--primary);
+  background: var(--primary-fixed);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 900;
+}
+.tagline {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.detail-section {
+  padding: var(--space-lg);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+.detail-section h3 {
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-headline);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.detail-section p, .detail-section li {
+  color: var(--fg-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.detail-section p:last-child { margin-bottom: 0; }
+.detail-section ol, .detail-section ul {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding-left: 20px;
+}
+.detail-section code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-container);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.verdict.good { background: rgba(16, 185, 129, 0.14); color: #0c8a64; }
+.verdict.ok { background: rgba(245, 158, 11, 0.16); color: #9a6700; }
+.verdict.bad { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+
+.bar-row { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.bar-track {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  background: var(--surface-container);
+  border-radius: var(--radius-pill);
+}
+.bar-track span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bar-track span.capacity { background: linear-gradient(135deg, #059669, #047857); }
+.bar-track span.over { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+.sim-readout {
+  display: flex;
+  gap: var(--space-xl);
+  margin-top: var(--space-md);
+}
+.sim-readout .s span {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sim-readout .s strong {
+  font-family: var(--font-headline);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.quiz-options { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); }
+.quiz-btn {
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  color: var(--fg-2);
+  background: var(--surface-container-low);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.15s, background 0.15s;
+}
+.quiz-btn:hover { border-color: rgba(201, 76, 0, 0.4); }
+.quiz-btn.correct { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); color: #0c8a64; }
+.quiz-btn.wrong { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.4); color: #dc2626; }
+.quiz-feedback {
+  margin: var(--space-md) 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-2);
+  display: none;
+}
+.quiz-feedback.on { display: block; }
+
+.misconception {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-left: 3px solid var(--secondary-container);
+  background: var(--surface-container-low);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.misconception b { color: var(--fg-1); }
+
+.source-note {
+  margin: var(--space-md) 0 0;
+  color: var(--fg-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1160px) {
+  .studio {
+    grid-template-columns: 280px minmax(0, 1fr);
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .left-panel, .stage-wrap { min-height: calc(100vh - 32px); }
+  .right-panel {
+    grid-column: 1 / -1;
+    min-height: auto;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--space-lg);
+  }
+}
+
+@media (max-width: 900px) {
+  .pipeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: var(--space-4xl) var(--space-xl) 190px;
+  }
+  .link {
+    height: 88px;
+    width: 100%;
+  }
+  .link .wire {
+    left: 50%;
+    right: auto;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, rgba(0, 212, 255, 0.55), rgba(123, 64, 224, 0.85));
+  }
+  .link .wire-back {
+    left: calc(50% + 14px);
+    right: auto;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, rgba(245, 158, 11, 0.65) 0 7px, transparent 7px 13px);
+  }
+  .link .link-label { top: 50%; left: 12%; transform: translateY(-50%); }
+  .pin-chip { top: 50%; left: calc(50% + 44px); transform: translateY(-50%) scale(0.8); }
+  .pin-chip.on { transform: translateY(-50%) scale(1); }
+  .stream-dot { top: auto; animation: flowv 1.6s linear infinite; }
+  .stream-dot.d2 { animation-delay: 0.53s; }
+  .stream-dot.d3 { animation-delay: 1.06s; }
+  .input-dot { top: auto; animation: flowbackv 2.1s linear infinite; }
+  .input-dot.d2 { animation-delay: 0.7s; }
+  .input-dot.d3 { animation-delay: 1.4s; }
+}
+@keyframes flowv {
+  from { top: 2%; left: calc(50% - 4px); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { top: 94%; left: calc(50% - 4px); opacity: 0; }
+}
+@keyframes flowbackv {
+  from { top: 94%; left: calc(50% + 12px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { top: 2%; left: calc(50% + 12px); opacity: 0; }
+}
+
+@media (max-width: 820px) {
+  .studio { display: block; padding: var(--space-md); height: auto; }
+  .left-panel, .stage-wrap, .right-panel {
+    min-height: auto;
+    overflow-y: visible;
+    margin-bottom: var(--space-md);
+  }
+  .right-panel { display: flex; }
+  .step-list { margin-top: 0; }
+  .stage-header, .stage-footer { display: block; }
+  .scale-note { margin-top: var(--space-md); display: inline-block; }
+  .stage-footer { padding: 0 var(--space-md) var(--space-md); }
+  .mini-stat { margin-top: var(--space-md); }
+}
+
+@media (max-width: 560px) {
+  .studio { padding: var(--space-sm); }
+  .left-panel, .right-panel { padding: var(--space-lg); }
+  h1 { font-size: 30px; line-height: 1.02; }
+  h1 .gradient-text { display: block; }
+  .stage-header { padding: var(--space-lg) var(--space-lg) 0; }
+  .stage-header h2 { font-size: 26px; }
+  .focus-card { left: var(--space-md); bottom: var(--space-md); width: calc(100% - 24px); }
+  .scale-note { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* Compact pipeline for short desktop viewports so the stage + focus card never collide */
+@media (min-width: 901px) and (max-height: 1000px) {
+  .stage-header h2 { font-size: clamp(22px, 2.4vw, 32px); }
+  .stage-header p { font-size: 12.5px; }
+  .stage-header { padding: var(--space-lg) var(--space-xl) 0; }
+  .pipeline { padding: var(--space-xl) var(--space-xl) 118px; }
+  .node-card { padding: var(--space-md); }
+  .node-card .node-icon { font-size: 20px; margin-bottom: var(--space-xs); }
+  .node-card strong { font-size: 13.5px; }
+  .sub-boxes { margin-top: var(--space-sm); gap: 6px; }
+  .sub-box { padding: 6px 10px; font-size: 10.5px; }
+  .sub-box b { font-size: 11px; }
+  .focus-card { padding: var(--space-md) var(--space-lg); }
+  .focus-card strong { font-size: 18px; }
+  .focus-card p { font-size: 12px; line-height: 1.45; }
+  .mini-stat { padding: var(--space-md) var(--space-lg); }
+  .mini-stat strong { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="studio lesson-shell object-lab">
+
+  <!-- ============ LEFT: lesson rail ============ -->
+  <aside class="panel left-panel step-rail concept-drawer" aria-label="Lesson controls">
+    <section>
+      <p class="eyebrow"><a class="home-link" href="../../output.html">← eDocs home</a> · Interactive guide</p>
+      <h1>Stream your PC <span class="gradient-text">from anywhere at home</span></h1>
+      <p class="intro">
+        Sunshine on the gaming PC, Moonlight on whatever you're holding. Walk the five steps of the
+        setup, watch the stream travel the wire, then try the network knobs the guide recommends tuning.
+      </p>
+    </section>
+
+    <section class="mode-card">
+      <strong>Goal.</strong>
+      <p>Understand who does what in a game-streaming setup — and leave knowing how to pair a device and pick sane network settings.</p>
+    </section>
+
+    <section class="controls try-control" aria-label="Stream simulator controls">
+      <div class="control-row">
+        <label id="netLabel">Client link</label>
+      </div>
+      <div class="segmented" role="group" aria-labelledby="netLabel">
+        <button type="button" data-net="ethernet">Wired</button>
+        <button type="button" class="active" data-net="wifi5">5 GHz Wi-Fi</button>
+        <button type="button" data-net="wifi24">2.4 GHz</button>
+      </div>
+      <div class="slider-row">
+        <div class="control-row">
+          <label for="bitrate">Streaming bitrate</label>
+          <span class="value" id="bitrateValue">30 Mbps</span>
+        </div>
+        <input type="range" id="bitrate" min="5" max="150" step="5" value="30" aria-label="Streaming bitrate in megabits per second">
+      </div>
+      <button class="pill-button active" type="button" id="motionToggle">Pause stream motion</button>
+    </section>
+
+    <nav class="step-list" id="stepList" aria-label="Setup steps"></nav>
+  </aside>
+
+  <!-- ============ CENTER: pipeline stage ============ -->
+  <section class="panel stage-wrap lesson-stage model-stage object-stage" aria-label="Streaming pipeline stage">
+    <header class="stage-header">
+      <div>
+        <p class="eyebrow" id="stageEyebrow">The whole pipeline</p>
+        <h2 id="stageTitle">One PC renders. Everything else just watches.</h2>
+        <p id="stageCopy">The gaming PC encodes video and sends it across your network; the client decodes it and sends your controller inputs back. That loop is the entire trick.</p>
+      </div>
+      <div class="scale-note" id="stageNote">Step 1 of 5 · Overview</div>
+    </header>
+
+    <div class="pipeline-stage" aria-label="Interactive streaming diagram">
+      <div class="pipeline" id="pipeline">
+        <article class="node-card" data-node="host" id="nodeHost">
+          <span class="node-icon" aria-hidden="true">🖥️</span>
+          <strong>Host PC</strong>
+          <small>the gaming computer</small>
+          <div class="sub-boxes">
+            <div class="sub-box" data-sub="sunshine"><b>Sunshine</b>captures · encodes · streams</div>
+            <div class="sub-box" data-sub="games"><b>🎮 Games</b>Steam · Epic · GOG</div>
+            <div class="sub-box" data-sub="playnite"><b>Playnite</b>unified library (optional)</div>
+          </div>
+        </article>
+
+        <div class="link" data-link="1" aria-hidden="true">
+          <span class="link-label">video / audio</span>
+          <div class="wire"></div>
+          <div class="wire-back" data-back></div>
+          <span class="stream-dot"></span><span class="stream-dot d2"></span><span class="stream-dot d3"></span>
+          <span class="input-dot" data-iback></span><span class="input-dot d2" data-iback></span><span class="input-dot d3" data-iback></span>
+          <span class="pin-chip" data-pin>PIN 4821</span>
+        </div>
+
+        <article class="node-card" data-node="router" id="nodeRouter">
+          <span class="node-icon" aria-hidden="true">📡</span>
+          <strong>Router</strong>
+          <small>your local network</small>
+          <div class="sub-boxes">
+            <div class="sub-box" data-sub="lan"><b>LAN</b>same-network traffic only</div>
+          </div>
+        </article>
+
+        <div class="link" data-link="2" aria-hidden="true">
+          <span class="link-label">video / audio</span>
+          <div class="wire"></div>
+          <div class="wire-back" data-back></div>
+          <span class="stream-dot"></span><span class="stream-dot d2"></span><span class="stream-dot d3"></span>
+          <span class="input-dot" data-iback></span><span class="input-dot d2" data-iback></span><span class="input-dot d3" data-iback></span>
+        </div>
+
+        <article class="node-card" data-node="client" id="nodeClient">
+          <span class="node-icon" aria-hidden="true">📱</span>
+          <strong>Client device</strong>
+          <small>laptop · phone · TV</small>
+          <div class="sub-boxes">
+            <div class="sub-box" data-sub="moonlight"><b>Moonlight</b>decodes · sends input</div>
+            <div class="sub-box" data-sub="peripherals"><b>⌨️ Input</b>keyboard · mouse · controller</div>
+          </div>
+        </article>
+      </div>
+
+      <article class="focus-card" aria-live="polite">
+        <span id="focusKind">Overview</span>
+        <strong id="focusName">Sunshine → Moonlight</strong>
+        <p id="focusText">An open-source GameStream replacement: Sunshine hosts, Moonlight clients, any device on your network.</p>
+      </article>
+    </div>
+
+    <footer class="stage-footer" aria-label="Step quick facts">
+      <div class="mini-stat"><span id="stat1Label">Host role</span><strong id="stat1Value">Sunshine</strong></div>
+      <div class="mini-stat"><span id="stat2Label">Client role</span><strong id="stat2Value">Moonlight</strong></div>
+      <div class="mini-stat"><span id="stat3Label">Optional glue</span><strong id="stat3Value">Playnite</strong></div>
+    </footer>
+  </section>
+
+  <!-- ============ RIGHT: inspector ============ -->
+  <aside class="panel right-panel inspector-panel check-yourself recap-strip" aria-label="Step inspector">
+    <section class="inspector-top">
+      <div>
+        <p class="eyebrow" id="inspEyebrow">Step 1 of 5</p>
+        <h2 id="inspTitle">See the whole pipeline first</h2>
+        <span class="kind-pill" id="inspKind">Orientation</span>
+      </div>
+    </section>
+
+    <p class="tagline" id="inspTagline">Three moving parts, one loop: capture → encode → stream → decode → input back.</p>
+
+    <section class="detail-section">
+      <h3 id="actionsHead">What happens</h3>
+      <ol id="actionsList"></ol>
+    </section>
+
+    <section class="detail-section">
+      <h3>Watch out for</h3>
+      <p id="watchText"></p>
+    </section>
+
+    <section class="detail-section compare compare-control" aria-label="Stream quality simulator">
+      <h3>Stream simulator</h3>
+      <p style="margin:0">Try the controls on the left. The guide's rule of thumb: wired beats 5 GHz, which beats 2.4 GHz.</p>
+      <div class="bar-row">
+        <div class="bar-label"><span>Requested bitrate</span><span id="reqLabel">30 Mbps</span></div>
+        <div class="bar-track"><span id="reqBar" style="--w: 20%;"></span></div>
+        <div class="bar-label"><span>Link capacity (<span id="capName">5 GHz Wi-Fi</span>)</span><span id="capLabel">~400 Mbps</span></div>
+        <div class="bar-track"><span id="capBar" class="capacity" style="--w: 43%;"></span></div>
+      </div>
+      <div class="sim-readout">
+        <div class="s"><span>Est. latency</span><strong id="latencyOut">~14 ms</strong></div>
+        <div class="s"><span>1080p60 verdict</span><strong id="verdictOut">—</strong></div>
+      </div>
+      <span class="verdict ok" id="verdictPill">Workable</span>
+      <p class="source-note">Rules of thumb adapted from the guide's tips; real numbers vary with your hardware and router.</p>
+    </section>
+
+    <section class="detail-section">
+      <h3>Check yourself</h3>
+      <p style="margin:0">Your client is a phone on 2.4 GHz Wi-Fi and the stream keeps stuttering. Best first move?</p>
+      <div class="quiz-options" id="quizOptions">
+        <button class="quiz-btn" type="button" data-ok="0">Raise the bitrate to 100 Mbps for sharper pixels</button>
+        <button class="quiz-btn" type="button" data-ok="1">Move to 5 GHz Wi-Fi — or wire one side to the router</button>
+        <button class="quiz-btn" type="button" data-ok="0">Reinstall Sunshine on the phone</button>
+      </div>
+      <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+    </section>
+
+    <section class="detail-section">
+      <h3>Recap</h3>
+      <ul>
+        <li><b>Sunshine</b> does the heavy lifting on the gaming PC; <b>Moonlight</b> just decodes video and returns inputs.</li>
+        <li>Pairing is a one-time <b>PIN handshake</b> between Moonlight and the Sunshine web UI.</li>
+        <li><b>Playnite</b> turns your entire library into a single launchable app in Moonlight.</li>
+      </ul>
+      <div class="misconception">
+        <b>Myth:</b> you need an NVIDIA GPU for this. Sunshine is an open-source GameStream alternative — it streams from any capable PC to any Moonlight client.
+      </div>
+      <p class="source-note">Next: open the guide for exact commands and download links — <code>guides/streaming/streaming.md</code>.</p>
+    </section>
+  </aside>
+</main>
+
+<script>
+const STEPS = [
+  {
+    id: "overview",
+    nav: "How it works",
+    eyebrow: "The whole pipeline",
+    title: "One PC renders. Everything else just watches.",
+    copy: "The gaming PC encodes video and sends it across your network; the client decodes it and sends your controller inputs back. That loop is the entire trick.",
+    note: "Step 1 of 5 · Overview",
+    kind: "Orientation",
+    tagline: "Three moving parts, one loop: capture → encode → stream → decode → input back.",
+    actionsHead: "What happens",
+    actions: [
+      "<b>Sunshine</b> runs on the gaming PC and captures your game or desktop.",
+      "It encodes the frames into a video stream and sends them over the local network.",
+      "<b>Moonlight</b> on the client displays the stream and sends keyboard, mouse, and controller input back.",
+      "<b>Playnite</b> (optional) gives you one unified library instead of adding every game."
+    ],
+    watch: "Everything stays inside your local network — no cloud relay is involved in normal use.",
+    hot: [], hotSubs: [], pin: false, back: false,
+    focus: { kind: "Overview", name: "Sunshine → Moonlight", text: "An open-source GameStream replacement: Sunshine hosts, Moonlight clients, any device on your network." },
+    stats: [["Host role", "Sunshine"], ["Client role", "Moonlight"], ["Optional glue", "Playnite"]]
+  },
+  {
+    id: "host",
+    nav: "Set up the host",
+    eyebrow: "Step 1 · Host PC",
+    title: "Install Sunshine on the gaming PC.",
+    copy: "Sunshine is the server. Once installed it runs in the background and exposes a web interface where all configuration happens.",
+    note: "Step 2 of 5 · Host",
+    kind: "Host setup",
+    tagline: "Download, install, open the web UI, set credentials — done.",
+    actionsHead: "Do this on the host",
+    actions: [
+      "Download the latest stable Sunshine build from the LizardByte releases page.",
+      "Run the installer for your OS (e.g. Windows).",
+      "Open <code>https://localhost:47990</code> in a browser — the Sunshine web UI.",
+      "Create a username and password on first connect. <b>Do not forget these.</b>"
+    ],
+    watch: "Port 47990 is the Sunshine web interface. If a browser warns about the certificate, that's normal for a self-signed local cert.",
+    hot: ["host"], hotSubs: ["sunshine"], pin: false, back: false,
+    focus: { kind: "Host", name: "Sunshine web UI", text: "Everything is configured at https://localhost:47990 — applications, PIN pairing, and streaming settings live here." },
+    stats: [["Web UI", "localhost:47990"], ["First run", "set credentials"], ["Config lives in", "Applications tab"]]
+  },
+  {
+    id: "playnite",
+    nav: "Add Playnite",
+    eyebrow: "Step 2 · Unified library",
+    title: "One launchable app for every store.",
+    copy: "Instead of adding each game individually to Sunshine, add Playnite once. Your whole Steam, Epic, and GOG library then appears as a single option in Moonlight.",
+    note: "Step 3 of 5 · Playnite",
+    kind: "Library integration",
+    tagline: "Playnite becomes a 'game' that opens your entire collection.",
+    actionsHead: "Do this on the host",
+    actions: [
+      "Install <a href=\"https://playnite.link/\">Playnite</a> if you don't have it.",
+      "In the Sunshine web UI, open <code>http://localhost:47990/applications</code> and click <b>Add New</b>.",
+      "Name it something like <b>Playnite Fullscreen</b>.",
+      "Point the command at <code>Playnite.FullscreenApp.exe</code> in your Playnite install folder, then save."
+    ],
+    watch: "Use the FullscreenApp executable, not the desktop Playnite — the fullscreen mode is what makes it feel like a console UI on the client.",
+    hot: ["host"], hotSubs: ["playnite"], pin: false, back: false,
+    focus: { kind: "Host", name: "Playnite as one app", text: "In Moonlight this shows up as a single entry — launch it and your entire multi-store library is right there." },
+    stats: [["App name", "Playnite Fullscreen"], ["Executable", "…FullscreenApp.exe"], ["In Moonlight", "one launchable app"]]
+  },
+  {
+    id: "pair",
+    nav: "Pair a client",
+    eyebrow: "Step 3 · Client device",
+    title: "The PIN handshake.",
+    copy: "Moonlight finds your host on the network, shows a PIN, and you type that PIN into Sunshine once. After that, the devices trust each other forever.",
+    note: "Step 4 of 5 · Pairing",
+    kind: "Pairing",
+    tagline: "One PIN, one time — then the host appears automatically.",
+    actionsHead: "Do this on the client",
+    actions: [
+      "Install <a href=\"https://moonlight-stream.org/\">Moonlight</a> and make sure the device is on the same network.",
+      "Moonlight should auto-detect the host; otherwise click <b>Add PC</b> and type the host's local IP.",
+      "A <b>PIN</b> appears on the client. A PIN tab shows up in the Sunshine web UI.",
+      "Enter the client's PIN in Sunshine and send. Paired."
+    ],
+    watch: "On an LG TV the path is longer: enable Developer Mode, install WebOS Dev Manager on a computer, then side-load the Moonlight .ipk — pairing works the same way afterwards.",
+    hot: ["host", "client"], hotSubs: [], pin: true, back: false,
+    focus: { kind: "Pairing", name: "PIN 4821 (example)", text: "The client shows a PIN, you type it into the Sunshine web UI. The trust relationship persists across sessions." },
+    stats: [["Discovery", "auto or by IP"], ["Handshake", "one-time PIN"], ["LG TVs", "Developer Mode + .ipk"]]
+  },
+  {
+    id: "stream",
+    nav: "Start streaming",
+    eyebrow: "Step 4 · Game on",
+    title: "Launch, pick, play.",
+    copy: "Open Moonlight, click the paired host, choose an app — Playnite or any game — and the stream begins. Then tune the knobs to your network.",
+    note: "Step 5 of 5 · Streaming",
+    kind: "Streaming",
+    tagline: "The full loop is live: video flowing out, inputs flowing back.",
+    actionsHead: "Do this to play",
+    actions: [
+      "Launch Moonlight on the client and click the paired host PC.",
+      "Select the game — or Playnite — and the stream starts.",
+      "Best experience: <b>ethernet</b> on host and client. Wi-Fi? Stay on <b>5 GHz</b>.",
+      "Tune bitrate and resolution in Moonlight's stream settings to match your link."
+    ],
+    watch: "Use the simulator on this page: a bitrate above your link's capacity is the #1 cause of stutter. Drop it before raising expectations.",
+    hot: ["host", "router", "client"], hotSubs: [], pin: false, back: true,
+    focus: { kind: "Live", name: "Full duplex", text: "Cyan dots are the video stream; amber dashes are your inputs traveling back to the host. Both directions matter." },
+    stats: [["Best link", "Ethernet"], ["Good enough", "5 GHz Wi-Fi"], ["Tunable", "bitrate & resolution"]]
+  }
+];
+
+const NETWORKS = {
+  ethernet: { name: "Wired ethernet", capacity: 940, baseLatency: 4 },
+  wifi5:    { name: "5 GHz Wi-Fi", capacity: 400, baseLatency: 12 },
+  wifi24:   { name: "2.4 GHz Wi-Fi", capacity: 35, baseLatency: 40 }
+};
+
+const state = { step: 0, net: "wifi5", bitrate: 30, moving: true };
+
+const els = {
+  stepList: document.getElementById("stepList"),
+  stageEyebrow: document.getElementById("stageEyebrow"),
+  stageTitle: document.getElementById("stageTitle"),
+  stageCopy: document.getElementById("stageCopy"),
+  stageNote: document.getElementById("stageNote"),
+  focusKind: document.getElementById("focusKind"),
+  focusName: document.getElementById("focusName"),
+  focusText: document.getElementById("focusText"),
+  motionToggle: document.getElementById("motionToggle"),
+  inspEyebrow: document.getElementById("inspEyebrow"),
+  inspTitle: document.getElementById("inspTitle"),
+  inspKind: document.getElementById("inspKind"),
+  inspTagline: document.getElementById("inspTagline"),
+  actionsHead: document.getElementById("actionsHead"),
+  actionsList: document.getElementById("actionsList"),
+  watchText: document.getElementById("watchText"),
+  reqLabel: document.getElementById("reqLabel"),
+  reqBar: document.getElementById("reqBar"),
+  capName: document.getElementById("capName"),
+  capLabel: document.getElementById("capLabel"),
+  capBar: document.getElementById("capBar"),
+  latencyOut: document.getElementById("latencyOut"),
+  verdictOut: document.getElementById("verdictOut"),
+  verdictPill: document.getElementById("verdictPill"),
+  bitrate: document.getElementById("bitrate"),
+  bitrateValue: document.getElementById("bitrateValue"),
+  quizOptions: document.getElementById("quizOptions"),
+  quizFeedback: document.getElementById("quizFeedback")
+};
+
+function renderStepList() {
+  els.stepList.innerHTML = STEPS.map((s, i) => `
+    <button class="step-button ${i === state.step ? "active" : ""}" type="button" data-step="${i}">
+      <span class="step-num">${i + 1}</span>
+      <span>${s.nav}</span>
+    </button>
+  `).join("");
+  els.stepList.querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => { state.step = Number(b.dataset.step); renderAll(); });
+  });
+}
+
+function renderStage() {
+  const s = STEPS[state.step];
+  els.stageEyebrow.textContent = s.eyebrow;
+  els.stageTitle.textContent = s.title;
+  els.stageCopy.textContent = s.copy;
+  els.stageNote.textContent = s.note;
+  els.focusKind.textContent = s.focus.kind;
+  els.focusName.textContent = s.focus.name;
+  els.focusText.textContent = s.focus.text;
+
+  document.querySelectorAll(".node-card").forEach((n) => {
+    const hot = s.hot.includes(n.dataset.node);
+    n.classList.toggle("hot", hot);
+    n.classList.toggle("dim", s.hot.length > 0 && !hot);
+  });
+  document.querySelectorAll(".sub-box").forEach((b) => {
+    const hot = s.hotSubs.includes(b.dataset.sub);
+    const parentHot = s.hotSubs.length > 0;
+    b.classList.toggle("hot", hot);
+    b.classList.toggle("dim", parentHot && !hot);
+  });
+  document.querySelectorAll("[data-pin]").forEach((p) => p.classList.toggle("on", s.pin));
+  document.querySelectorAll("[data-back], [data-iback]").forEach((d) => d.classList.toggle("on", s.back));
+
+  const labels = [["stat1Label", "stat1Value"], ["stat2Label", "stat2Value"], ["stat3Label", "stat3Value"]];
+  labels.forEach((pair, i) => {
+    document.getElementById(pair[0]).textContent = s.stats[i][0];
+    document.getElementById(pair[1]).textContent = s.stats[i][1];
+  });
+}
+
+function renderInspector() {
+  const s = STEPS[state.step];
+  els.inspEyebrow.textContent = `Step ${state.step + 1} of ${STEPS.length}`;
+  els.inspTitle.textContent = s.title;
+  els.inspKind.textContent = s.kind;
+  els.inspTagline.textContent = s.tagline;
+  els.actionsHead.textContent = s.actionsHead;
+  els.actionsList.innerHTML = s.actions.map((a) => `<li>${a}</li>`).join("");
+  els.watchText.innerHTML = s.watch;
+}
+
+function renderSim() {
+  const net = NETWORKS[state.net];
+  const mbps = state.bitrate;
+  const scale = 940; // bar scale = fastest realistic link
+  const over = mbps > net.capacity;
+
+  els.bitrateValue.textContent = `${mbps} Mbps`;
+  els.reqLabel.textContent = `${mbps} Mbps`;
+  els.reqBar.style.setProperty("--w", `${Math.max(3, mbps / scale * 100)}%`);
+  els.reqBar.classList.toggle("over", over);
+  els.capName.textContent = net.name;
+  els.capLabel.textContent = `~${net.capacity} Mbps`;
+  els.capBar.style.setProperty("--w", `${Math.max(3, net.capacity / scale * 100)}%`);
+
+  const latency = Math.round(net.baseLatency + mbps / 12);
+  els.latencyOut.textContent = `~${latency} ms`;
+
+  let verdict, cls, word;
+  if (over) {
+    verdict = "bad"; word = "Over capacity — expect stutter";
+  } else if (mbps >= 40 && latency <= 25) {
+    verdict = "good"; word = "Excellent";
+  } else if (mbps >= 15) {
+    verdict = "ok"; word = "Workable";
+  } else {
+    verdict = "ok"; word = "Low quality but stable";
+  }
+  els.verdictOut.textContent = word;
+  els.verdictPill.className = `verdict ${verdict}`;
+  els.verdictPill.textContent = over ? "⚠ Over link capacity" : (verdict === "good" ? "✓ " + word : word);
+}
+
+function renderMotion() {
+  document.querySelectorAll(".link").forEach((l) => l.classList.toggle("paused", !state.moving));
+  els.motionToggle.textContent = state.moving ? "Pause stream motion" : "Play stream motion";
+  els.motionToggle.classList.toggle("active", state.moving);
+}
+
+function renderAll() {
+  renderStepList();
+  renderStage();
+  renderInspector();
+  renderSim();
+  renderMotion();
+}
+
+document.querySelectorAll("[data-net]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.net = btn.dataset.net;
+    document.querySelectorAll("[data-net]").forEach((b) => b.classList.toggle("active", b === btn));
+    renderSim();
+  });
+});
+
+els.bitrate.addEventListener("input", () => {
+  state.bitrate = Number(els.bitrate.value);
+  renderSim();
+});
+
+els.motionToggle.addEventListener("click", () => {
+  state.moving = !state.moving;
+  renderMotion();
+});
+
+const FEEDBACK = {
+  correct: "Right. The guide's first tip is the network itself: wired is best, 5 GHz next. 2.4 GHz simply can't carry a smooth 1080p60 stream — no bitrate setting fixes a congested link.",
+  wrong: "Not quite. Sunshine only runs on the host PC, and raising bitrate on a weak link makes stutter worse. The guide points at the network first: move to 5 GHz, or put one side on ethernet."
+};
+
+els.quizOptions.querySelectorAll(".quiz-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ok = btn.dataset.ok === "1";
+    els.quizOptions.querySelectorAll(".quiz-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+    btn.classList.add(ok ? "correct" : "wrong");
+    if (!ok) {
+      els.quizOptions.querySelector('[data-ok="1"]').classList.add("correct");
+    }
+    els.quizFeedback.textContent = ok ? FEEDBACK.correct : FEEDBACK.wrong;
+    els.quizFeedback.classList.add("on");
+  });
+});
+
+renderAll();
+</script>
+
+<button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+<script>
+(function () {
+  var b = document.querySelector('.theme-toggle');
+  function label() {
+    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+    b.textContent = d ? '☀ Light' : '☾ Dark';
+    b.setAttribute('aria-pressed', d ? 'true' : 'false');
+  }
+  b.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('edocs-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+</body>
+</html>
