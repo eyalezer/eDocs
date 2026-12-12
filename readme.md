@@ -15,6 +15,7 @@ If you are looking for a specific guide, please check the list of key documents 
 ### Directory Structure
 
 -   `/guides/ai`: AI-related guides (local model hosting, etc.)
+-   `/guides/homelab`: Home-lab and self-hosting guides
 -   `/guides/setup`: Step-by-step setup and installation tutorials
 -   `/guides/tools`: Tool-specific documentation and usage guides
 -   `/guides/streaming`: Streaming-related guides and tutorials
@@ -28,7 +29,8 @@ If you are looking for a specific guide, please check the list of key documents 
 Here are some of the most frequently accessed documents. Add new important guides to this list as they are created.
 
 *   **[Guide: Sunshine & Moonlight Local Streaming Guide](guides/streaming/streaming.md)**
-*   **[Guide: Local AI Model Hosting with TurboQuant](guides/ai/local-hosting.md)**
+*   **[Guide: Local AI Model Hosting](guides/ai/local-hosting.md)**
+*   **[Guide: Self-Hosting on a Raspberry Pi — The nerdnest Stack](guides/homelab/homelab.md)**
 *   *(More documents will be linked here)*
 
 ---
