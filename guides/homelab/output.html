@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-ha-style="document">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Hosting on a Raspberry Pi · eDocs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('edocs-theme');}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+  :root{
+    --bg:#fff8f6; --surface:#ffffff; --surface-2:#fff1ea; --surface-3:#ffe7db;
+    --fg-1:#1c1917; --fg-2:#44403c; --fg-muted:#6b6560;
+    --primary:#a03b00; --primary-2:#7b40e0; --accent:#0e7490;
+    --line:rgba(28,25,23,.12); --line-soft:rgba(28,25,23,.07);
+    --hero-grad:linear-gradient(135deg,#a03b00 0%,#7b40e0 100%);
+    --gradient-text:linear-gradient(135deg,#a03b00 0%,#7b40e0 100%);
+    --code-bg:#fbf3ee; --code-line:rgba(28,25,23,.06);
+    --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --shadow:0 18px 50px -30px rgba(28,25,23,.35);
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-mono:'SFMono-Regular',ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace;
+  }
+  :root[data-theme="dark"]{
+    --bg:#060B18; --surface:#0B1426; --surface-2:#101D35; --surface-3:#162544;
+    --fg-1:#F8FAFC; --fg-2:#CBD5E1; --fg-muted:#8296b0;
+    --primary:#FF6B35; --primary-2:#a78bfa; --accent:#00D4FF;
+    --line:rgba(148,163,184,.16); --line-soft:rgba(148,163,184,.09);
+    --hero-grad:linear-gradient(135deg,#FF8A5C 0%,#B79CFF 100%);
+    --gradient-text:linear-gradient(135deg,#FF8A5C 0%,#B79CFF 100%);
+    --code-bg:#0B1426; --code-line:rgba(148,163,184,.08);
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --shadow:0 18px 50px -28px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    font-family:var(--font-body); background:var(--bg); color:var(--fg-2);
+    font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--primary);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+  .gradient-text{background:var(--gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .document-shell{max-width:1240px;margin:0 auto;padding:28px 22px 90px}
+
+  /* ---------- cover ---------- */
+  .cover{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:0}
+  .cover-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}
+  .cover-top a{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;color:var(--fg-muted)}
+  .cover-tag{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface)}
+  .cover h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.08;letter-spacing:-.02em;color:var(--fg-1);max-width:20ch}
+  .deck{margin-top:18px;font-size:1.08rem;line-height:1.7;color:var(--fg-2);max-width:62ch}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted);border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:var(--surface)}
+  .caveat-box{margin-top:26px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;background:var(--surface);padding:14px 18px;font-size:.88rem;color:var(--fg-2);max-width:78ch}
+  .caveat-box strong{color:var(--fg-1)}
+
+  /* ---------- shell grid: rail + body ---------- */
+  .shell-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;margin-top:40px;align-items:start}
+
+  .reader-rail{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+  .rail-block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .rail-label{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:10px}
+  .mode-row{display:flex;gap:6px}
+  .mode-btn{flex:1;min-height:34px;font-family:var(--font-mono);font-size:.72rem;color:var(--fg-2);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+  .mode-btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+  :root[data-theme="dark"] .mode-btn[aria-pressed="true"]{color:#160b04}
+  .rail-search{width:100%;min-height:36px;font-family:var(--font-mono);font-size:.76rem;color:var(--fg-1);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+  .rail-search::placeholder{color:var(--fg-muted)}
+  .rail-count{font-family:var(--font-mono);font-size:.68rem;color:var(--fg-muted);margin-top:8px}
+  .toc{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .toc a{display:block;font-size:.82rem;color:var(--fg-2);padding:7px 10px;border-radius:6px;border-left:2px solid transparent}
+  .toc a:hover{background:var(--surface-2);text-decoration:none}
+  .toc a.active{color:var(--primary);border-left-color:var(--primary);background:var(--surface-2);font-weight:600}
+  .toc .n{font-family:var(--font-mono);font-size:.68rem;color:var(--fg-muted);margin-right:8px}
+
+  /* ---------- body sheet ---------- */
+  .body-section{padding:34px 0;border-bottom:1px solid var(--line-soft);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:34px}
+  .body-section:last-of-type{border-bottom:none}
+  .body-section > .sec-body{min-width:0}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .sec-no{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted)}
+  .body-section h2{font-family:var(--font-display);font-weight:600;font-size:1.42rem;letter-spacing:-.01em;color:var(--fg-1)}
+  .body-section p{margin:0 0 14px;max-width:74ch}
+  .body-section ul,.body-section ol{margin:0 0 14px 20px;max-width:72ch}
+  .body-section li{margin-bottom:8px}
+  .body-section strong{color:var(--fg-1)}
+  code{font-family:var(--font-mono);font-size:.82em;background:var(--code-bg);border:1px solid var(--code-line);border-radius:4px;padding:1px 5px;color:var(--fg-1)}
+  pre{background:var(--code-bg);border:1px solid var(--code-line);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+  pre code{background:none;border:none;padding:0;font-size:.8rem;line-height:1.6;color:var(--fg-1)}
+
+  .evidence-margin{border-left:2px solid var(--line);padding-left:16px;font-size:.8rem;line-height:1.6;color:var(--fg-muted);align-self:start;position:sticky;top:24px}
+  .evidence-margin .em-label{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+  .evidence-margin p{margin:0 0 8px;max-width:none}
+
+  .claim-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
+  .claim-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+  .claim-card .cc-no{font-family:var(--font-mono);font-size:.68rem;color:var(--primary)}
+  .claim-card h3{font-family:var(--font-display);font-size:.98rem;font-weight:600;color:var(--fg-1);margin:6px 0 8px}
+  .claim-card p{font-size:.82rem;margin:0;color:var(--fg-2)}
+
+  .pull-quote{margin:22px 0;padding:6px 0 6px 20px;border-left:3px solid var(--primary);max-width:64ch}
+  .pull-quote p{font-style:italic;font-size:1.06rem;line-height:1.6;color:var(--fg-1);margin:0 0 8px}
+  .pull-quote cite{font-family:var(--font-mono);font-style:normal;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+
+  .table-scroll{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:8px}
+  .fact-table{width:100%;border-collapse:collapse;font-size:.85rem}
+  .fact-table th{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  .fact-table td{padding:10px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  .fact-table tr:last-child td{border-bottom:none}
+  .fact-table td:first-child{font-family:var(--font-mono);font-size:.78rem;color:var(--fg-1);white-space:nowrap}
+
+  .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 6px}
+  .service-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .service-card h3{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--fg-1);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .port-chip{font-family:var(--font-mono);font-size:.66rem;color:var(--primary);border:1px solid var(--line);border-radius:5px;padding:2px 7px;background:var(--surface-2)}
+  .service-card p{font-size:.82rem;margin:0}
+  .service-card .knob{display:block;margin-top:8px;font-size:.76rem;color:var(--fg-muted)}
+  .service-card .knob code{font-size:.9em}
+
+  .question-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow)}
+  .question-panel h3{font-family:var(--font-display);font-size:1.02rem;font-weight:600;color:var(--fg-1);margin-bottom:4px}
+  .qp-sub{font-size:.8rem;color:var(--fg-muted);margin-bottom:14px}
+  .check-row{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line-soft)}
+  .check-row:last-of-type{border-bottom:none}
+  .check-row input{width:18px;height:18px;margin-top:3px;accent-color:var(--primary);flex:none;cursor:pointer}
+  .check-row label{font-size:.88rem;color:var(--fg-2);cursor:pointer}
+  .check-row input:checked + label{color:var(--fg-muted);text-decoration:line-through}
+  .qp-progress{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted);margin-top:12px}
+
+  .source-spread{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px 18px}
+  .source-spread h3{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:10px}
+  .source-spread dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.82rem}
+  .source-spread dt{font-family:var(--font-mono);font-size:.74rem;color:var(--fg-1);white-space:nowrap}
+  .source-spread dd{color:var(--fg-muted);margin:0}
+
+  .doc-foot{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:.82rem;color:var(--fg-muted)}
+
+  .theme-toggle{position:fixed;right:18px;bottom:18px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;font-family:var(--font-mono);font-size:.76rem;color:var(--fg-1);background:var(--surface);border:1px solid var(--line);border-radius:999px;cursor:pointer;box-shadow:var(--shadow)}
+  .theme-toggle:hover{border-color:var(--primary)}
+
+  /* quick mode: skimming pass */
+  body.mode-quick pre, body.mode-quick .evidence-margin, body.mode-quick .service-card .knob{display:none}
+
+  @media (max-width: 980px){
+    .shell-grid{grid-template-columns:1fr;gap:20px}
+    .reader-rail{position:static}
+    .toc{flex-direction:row;flex-wrap:wrap}
+    .body-section{grid-template-columns:1fr}
+    .evidence-margin{position:static;border-left:none;border-top:2px solid var(--line);padding:12px 0 0}
+    .claim-cards,.service-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button>
+
+<div class="document-shell">
+
+  <header class="cover">
+    <div class="cover-top">
+      <a href="../../output.html">← eDocs</a>
+      <span class="cover-tag">Field Guide · Homelab</span>
+    </div>
+    <h1>Self-Hosting on a <span class="gradient-text">Raspberry Pi</span></h1>
+    <p class="deck">The nerdnest stack: Pi-hole for names, nginx for URLs, Portainer as the runtime. One request path, one clone, one UI — a complete home lab that a fresh box rebuilds in an afternoon.</p>
+    <div class="cover-meta">
+      <span class="chip">Docker Compose · Portainer stacks</span>
+      <span class="chip">Plain HTTP on a trusted LAN</span>
+      <span class="chip">Secrets live in stack env, never git</span>
+      <span class="chip">Source · guides/homelab/homelab.md</span>
+    </div>
+    <div class="caveat-box"><strong>Scope.</strong> A single-user LAN box. Plain HTTP is a deliberate choice inside a trusted network, not an oversight; anything exposed beyond the LAN belongs on a VPN, never on public ports with a self-signed certificate. This guide describes the stack as it exists today — Watchtower, Immich, and the TLS edge were removed on purpose and are explained below.</div>
+  </header>
+
+  <div class="shell-grid">
+
+    <nav class="reader-rail" aria-label="Guide navigation">
+      <div class="rail-block">
+        <div class="rail-label">Reading mode</div>
+        <div class="mode-row">
+          <button class="mode-btn" id="mode-full" type="button" aria-pressed="true">Full guide</button>
+          <button class="mode-btn" id="mode-quick" type="button" aria-pressed="false">Quick pass</button>
+        </div>
+      </div>
+      <div class="rail-block">
+        <div class="rail-label">Find</div>
+        <input class="rail-search" id="rail-search" type="search" placeholder="filter sections…" aria-label="Filter sections">
+        <div class="rail-count" id="rail-count">10 of 10 sections</div>
+      </div>
+      <div class="rail-block">
+        <div class="rail-label">Contents</div>
+        <ol class="toc" id="toc">
+          <li><a href="#exec"><span class="n">01</span>Executive summary</a></li>
+          <li><a href="#pieces"><span class="n">02</span>How the pieces fit</a></li>
+          <li><a href="#bootstrap"><span class="n">03</span>Bootstrap</a></li>
+          <li><a href="#layers"><span class="n">04</span>Two layers</a></li>
+          <li><a href="#dns"><span class="n">05</span>The DNS layer</a></li>
+          <li><a href="#proxy"><span class="n">06</span>Reverse proxy</a></li>
+          <li><a href="#services"><span class="n">07</span>Service notes</a></li>
+          <li><a href="#ops"><span class="n">08</span>Ops</a></li>
+          <li><a href="#removed"><span class="n">09</span>What we removed</a></li>
+          <li><a href="#next"><span class="n">10</span>Next steps</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main class="body-sheet">
+
+      <section class="body-section" id="exec" data-title="Executive summary">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">01</span><h2>Executive summary</h2></div>
+          <p>A complete home lab running from a single Docker Compose tree on a Raspberry Pi: <strong>Pi-hole</strong> for DNS and ad blocking — and for serving the <code>*.home</code> names every service lives behind — <strong>nginx</strong> as a plain-HTTP reverse proxy so every service gets a clean URL instead of a port number, <strong>Portainer</strong> as the ops layer, and qBittorrent, Samba, nAlpine (DLNA), and the homepage dashboard behind them. Plus an ops story that survives contact with reality: updates, rebuilds, backups, troubleshooting.</p>
+          <div class="claim-cards">
+            <div class="claim-card"><span class="cc-no">PRINCIPLE 01</span><h3>Names over IPs</h3><p>Every service is reachable as <code>http://&lt;service&gt;.home</code>; nothing depends on remembering an address.</p></div>
+            <div class="claim-card"><span class="cc-no">PRINCIPLE 02</span><h3>Plain HTTP in a trusted LAN</h3><p>No certificate dance, no client cert stores. Remote access, if ever needed, belongs on a VPN — not on public ports with self-signed TLS.</p></div>
+            <div class="claim-card"><span class="cc-no">PRINCIPLE 03</span><h3>Repo is design, Portainer is runtime</h3><p>Compose files in git are the canonical definitions; the live box runs them as Portainer stacks. Secrets live in Portainer's stack environment — never in git.</p></div>
+          </div>
+          <p><strong>Deliberately not here:</strong> automatic update agents (removed — updates are manual or through Portainer), Immich (moved off the Pi to a GPU box; it gets its own guide), and a TLS edge (see <a href="#removed">What We Removed, and Why</a>).</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Why it works</div>
+          <p>Three services do the structural work — DNS, proxy, runtime — and everything else hangs off them. If one layer is missing the box feels broken in a different way; each has its own section.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="pieces" data-title="How the pieces fit">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">02</span><h2>How the pieces fit</h2></div>
+          <p>One request path, start to finish: a client asks for <code>page.home</code>; <strong>Pi-hole</strong> answers from its local DNS records (<code>&lt;name&gt;.home → &lt;pi-ip&gt;</code>); <strong>nginx</strong>, listening on <code>:80</code>, matches the <code>Host</code> header to a vhost and proxies to the service's local port; the service answers; the dashboard (<strong>homepage</strong>) links everything together with live widgets.</p>
+          <div class="table-scroll"><table class="fact-table">
+            <thead><tr><th>URL</th><th>Proxied to</th><th>Service</th></tr></thead>
+            <tbody>
+              <tr><td>http://pihole.home</td><td>127.0.0.1:8095</td><td>Pi-hole admin</td></tr>
+              <tr><td>http://portainer.home</td><td>127.0.0.1:9000</td><td>Portainer</td></tr>
+              <tr><td>http://nalpine.home</td><td>127.0.0.1:8200</td><td>nAlpine control UI</td></tr>
+              <tr><td>http://qbittorrent.home</td><td>127.0.0.1:8280</td><td>qBittorrent WebUI</td></tr>
+              <tr><td>http://homeassistant.home</td><td>127.0.0.1:8123</td><td>Home Assistant (when enabled)</td></tr>
+              <tr><td>http://page.home</td><td>127.0.0.1:3000</td><td>homepage dashboard</td></tr>
+            </tbody>
+          </table></div>
+          <p>Samba sits beside the proxy, not behind it: shares appear as <code>\\<pi-name></code> on the LAN via WS-Discovery.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Read the table twice</div>
+          <p>Every row is a pair that must agree: the vhost's <code>proxy_pass</code> and the container's published port. A mismatch is a 502 with nothing in the service logs.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="bootstrap" data-title="Bootstrap">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">03</span><h2>Bootstrap</h2></div>
+          <p>Prerequisites: a Pi running Docker (Pi OS or Alpine), and <code>git</code>. The compose tree is deliberately minimal at the edge — <strong>only Portainer boots from it</strong>:</p>
+          <pre><code>git clone &lt;your-fork&gt;/nerdnest.git &amp;&amp; cd nerdnest
+git submodule init &amp;&amp; git submodule update
+docker compose up -d portainer</code></pre>
+          <p>Everything else is a <strong>Portainer stack</strong>:</p>
+          <ol>
+            <li>Portainer UI → <strong>Stacks → Add stack</strong>.</li>
+            <li>Paste — or point at — the per-service compose file from this repo (<code>pihole/compose.yml</code>, <code>nginx/compose.yml</code>, …). The repo file is the definition; the stack is the instance.</li>
+            <li>Set secrets in the stack's <strong>Environment</strong> section (<code>PIHOLE_WEBPASSWORD</code>, share credentials, widget keys…). The variable <em>names</em> are documented in <code>.env.example</code>, <code>homepage/.env.example</code>, and <code>samba/data/config.example.yml</code>; the <em>values</em> live in Portainer and never touch git.</li>
+            <li>Deploy.</li>
+          </ol>
+          <p>One stack needs the repo checkout on the Pi: <strong>nAlpine</strong> builds from source, so its stack's build context points into the clone. Keep the clone; it is also the mirror the sync rule is measured against.</p>
+          <p>The gitignored <code>.env</code> copies still exist for running a stack <em>outside</em> Portainer (a second box, an experiment). On this Pi, Portainer's stack environment is the source of truth.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Fresh-box time</div>
+          <p>Clone → submodules → one compose up → stacks from the repo files. The only part that can't be scripted away is pasting definitions into the UI — which is also where the secrets get set.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="layers" data-title="Two layers">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">04</span><h2>Two layers: repo as design, Portainer as runtime</h2></div>
+          <p>This split is deliberate, and it has rules. <strong>Why:</strong> one UI for logs, restarts, and redeploy across every service; secrets physically out of git; daily ops without SSH.</p>
+          <div class="pull-quote">
+            <p>The repo is canonical. Any change made in the Portainer UI is mirrored back into the repo in the same sitting.</p>
+            <cite>The sync rule — drift is the failure mode</cite>
+          </div>
+          <p>A stack edited only in the UI gets silently lost the next time the box is rebuilt from the repo — and a repo change that never reached the UI simply does nothing.</p>
+          <p><strong>Secrets live in stack env.</strong> Consequence for backups: Portainer's <code>/data</code> holds every stack definition <em>and</em> its environment. If the box dies, that one directory is the whole runtime state — back it up, or export stacks on a schedule. The <code>.env.example</code> files document variable names so a fresh box can be rebuilt in minutes.</p>
+          <p><strong>What stays in git:</strong> topology (compose files), the nginx conf, homepage config, and example files. Definitions and names — never values.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Drift test</div>
+          <p>If you can't say what the UI and the repo each say right now, one of them is lying about the box. Run the sync rule, then re-check.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="dns" data-title="The DNS layer">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">05</span><h2>The DNS layer (the part everyone skips)</h2></div>
+          <p>The reverse proxy is useless until names resolve. Two one-time steps in the Pi-hole admin:</p>
+          <ol>
+            <li><strong>Settings → DNS:</strong> set real upstream resolvers. The container must never use its own loopback as upstream — that is a resolver talking to itself.</li>
+            <li><strong>Filters → DNS → Local DNS:</strong> add one record per name (<code>pihole.home</code>, <code>portainer.home</code>, <code>nalpine.home</code>, <code>qbittorrent.home</code>, <code>homeassistant.home</code>, <code>page.home</code>), each pointing at <code>&lt;pi-ip&gt;</code>.</li>
+          </ol>
+          <p>Then point your router's DHCP DNS at <code>&lt;pi-ip&gt;</code> so the whole LAN — phones, TVs, guests — resolves the names without per-device configuration. Verify from any client:</p>
+          <pre><code>nslookup page.home &lt;pi-ip&gt;    # should answer with &lt;pi-ip&gt;</code></pre>
+          <p>If this step is missing, nothing else in the stack will appear broken — it will just <em>not resolve</em>, which is more confusing than an error.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Silent failure</div>
+          <p>Non-resolution looks like "the site is down", never like a DNS error. Check the name layer before blaming the service.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="proxy" data-title="Reverse proxy">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">06</span><h2>The reverse proxy, plain HTTP only</h2></div>
+          <p>Each vhost is the same four lines: match a name, forward to loopback, pass the real client along.</p>
+          <pre><code>server {
+        listen 80;
+        server_name portainer.home;
+        location / {
+                proxy_pass http://127.0.0.1:9000;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+}</code></pre>
+          <p><strong>Why no TLS:</strong> a self-signed CA means installing a trust anchor on <em>every client device</em> to earn a green padlock inside your own living room — a week of clicking for zero real security gain on a LAN you already trust. The threat model that matters here is remote access, and the right answer for that is a VPN (WireGuard/Tailscale) reaching the Pi, not exposed ports. If remote access ever ships, it lands on the VPN, and TLS on the LAN stays optional.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Threat model</div>
+          <p>The LAN is trusted by decision, not by ignorance. The moment a service needs to be reachable from outside, the fix is a VPN tunnel — never a forwarded port.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="services" data-title="Service notes">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">07</span><h2>Service notes: the one non-obvious knob each</h2></div>
+          <div class="service-grid">
+            <div class="service-card"><h3>Pi-hole <span class="port-chip">:8095</span></h3><p>Password comes from the stack environment in Portainer (<code>${PIHOLE_WEBPASSWORD}</code> interpolation), never from the compose file or git. Runs with <code>NET_ADMIN</code> and an IPv6-capable bridge; data lives in a gitignored <code>data/</code>.</p><span class="knob">Knob: <code>dns:</code> on the container — never the loopback.</span></div>
+            <div class="service-card"><h3>Portainer <span class="port-chip">:9000</span></h3><p>Mounts <code>/var/run/docker.sock</code>. That socket is root-equivalent access to the host; on a single-user LAN box that trade is accepted knowingly.</p><span class="knob">Knob: it is the runtime — its <code>/data</code> is the box's state.</span></div>
+            <div class="service-card"><h3>qBittorrent <span class="port-chip">:8280</span></h3><p><code>WEBUI_PORT</code>, <code>PUID/PGID</code>, and a downloads mount are the three lines worth understanding before debugging permissions.</p><span class="knob">Knob: uid/gid must match the share's ownership.</span></div>
+            <div class="service-card"><h3>nAlpine <span class="port-chip">:8200</span></h3><p>A git submodule that builds from source: the Dockerfile compiles <code>sserver/main.c</code> in a build stage — no prebuilt binaries, no arch swaps. Its stack builds against the repo checkout on the Pi.</p><span class="knob">Knob: <code>pull_policy: never</code> — rebuild, don't pull.</span></div>
+            <div class="service-card"><h3>Samba <span class="port-chip">:\\<pi-name></span></h3><p><code>data/config.yml</code> is gitignored (credentials); commit an example, copy, edit. Shares appear in file pickers via WS-Discovery.</p><span class="knob">Knob: <code>WSDD2_ENABLE=1</code> or nothing browses it.</span></div>
+            <div class="service-card"><h3>homepage <span class="port-chip">:3000</span></h3><p>Widget keys resolve from the stack environment as <code>{{HOMEPAGE_VAR_*}}</code>. A blank widget is a missing variable, not a broken widget.</p><span class="knob">Knob: one <code>HOMEPAGE_VAR_*</code> per widget key.</span></div>
+            <div class="service-card"><h3>Home Assistant <span class="port-chip">:8123</span></h3><p>A compose file lives in the repo, but no Portainer stack yet. When deployed, keep <code>privileged: true</code> — genuinely required for USB/Zigbee passthrough.</p><span class="knob">Knob: the only privileged container in the stack.</span></div>
+          </div>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Privilege audit</div>
+          <p>"It needed privileged once" is not a reason. Privileged survives in exactly one place — Home Assistant's radio passthrough — and that is documented, not inherited.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="ops" data-title="Ops">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">08</span><h2>Ops</h2></div>
+          <p><strong>Updates:</strong> redeploy a stack from the Portainer UI — that is the primary path. Compose commands remain for services run outside Portainer and for nAlpine's rebuild:</p>
+          <pre><code>docker compose build nalpine &amp;&amp; docker compose up -d nalpine   # rebuild, don't pull</code></pre>
+          <p>There is no update daemon on this box by choice: an agent that restarts containers behind your back turned out to be more trouble than the manual pass it replaced.</p>
+          <p><strong>Backups — what actually matters:</strong></p>
+          <ul>
+            <li><strong>Portainer's <code>/data</code></strong> — every stack definition and its environment lives there. This is the single directory that makes the box restorable.</li>
+            <li>Pi-hole config lives in its gitignored <code>data/</code>; snapshot it before gravity/regex changes.</li>
+            <li>Samba shares are your media and repos — they live on the Pi's disks; treat the Pi as single-copy hardware and back up off-box.</li>
+            <li><code>homepage/config/</code> and all compose files are in git already.</li>
+          </ul>
+          <p><strong>Troubleshooting, in the order things actually fail:</strong></p>
+          <div class="table-scroll"><table class="fact-table">
+            <thead><tr><th>Symptom</th><th>First place to look</th></tr></thead>
+            <tbody>
+              <tr><td>*.home doesn't resolve</td><td>Pi-hole local DNS records; router DHCP DNS pointed at the Pi</td></tr>
+              <tr><td>502 via a .home URL</td><td>compose <code>ports:</code> vs the vhost's <code>proxy_pass</code> — they must agree (nAlpine once served 8202 while everything expected 8200)</td></tr>
+              <tr><td>Flaky resolution</td><td>container <code>dns:</code> and Settings → DNS upstreams</td></tr>
+              <tr><td>Blank dashboard widget</td><td>the matching <code>HOMEPAGE_VAR_*</code> in the stack environment</td></tr>
+              <tr><td>Share not browsing</td><td><code>WSDD2_ENABLE=1</code> and same-subnet broadcast</td></tr>
+              <tr><td>UI vs repo disagree</td><td>Drift — apply the sync rule: mirror the change in the same sitting</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Restore drill</div>
+          <p>Imagine the Pi dies tonight. What comes back? <code>/data</code>, an off-box copy of the shares, and git. Anything else is luck.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="removed" data-title="What we removed">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">09</span><h2>What we removed, and why</h2></div>
+          <ul>
+            <li><strong>Watchtower (auto-updates).</strong> It never worked reliably on this box. An update system you don't trust is worse than no update system: remove it, own the manual pass.</li>
+            <li><strong>Immich.</strong> It worked, then moved to a WSL box so its ML and transcoding could use a GPU. A guide has to describe the box that exists; the GPU Immich story is a separate guide waiting to be written.</li>
+            <li><strong>The TLS edge.</strong> A test that worked, but the cost (trust anchors on every client) never paid for itself on a LAN. Removed rather than half-maintained.</li>
+            <li><strong>Secrets in git.</strong> Committed passwords were the single worst thing in the old tree. They now live in Portainer's stack environment, with <code>.env.example</code> files documenting names only — and anything that was ever committed should be considered rotated-and-dead.</li>
+          </ul>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">History is a config</div>
+          <p>Removals are decisions with reasons attached. Keeping the reasons next to the stack is what stops the next person (you) from re-adding the thing.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="next" data-title="Next steps">
+        <div class="sec-body">
+          <div class="sec-head"><span class="sec-no">10</span><h2>Next steps</h2></div>
+          <div class="question-panel">
+            <h3>Review checklist</h3>
+            <p class="qp-sub">Open items for the box as it stands. Tick as they close — state persists in this browser.</p>
+            <div class="check-row"><input type="checkbox" id="ck1" data-ck="ck1"><label for="ck1">Point router DHCP DNS at the Pi</label></div>
+            <div class="check-row"><input type="checkbox" id="ck2" data-ck="ck2"><label for="ck2">Add all <code>*.home</code> local DNS records in Pi-hole</label></div>
+            <div class="check-row"><input type="checkbox" id="ck3" data-ck="ck3"><label for="ck3">Rotate anything whose password was ever committed</label></div>
+            <div class="check-row"><input type="checkbox" id="ck4" data-ck="ck4"><label for="ck4">Schedule an off-box backup of the Pi's disks — Portainer <code>/data</code> first</label></div>
+            <div class="check-row"><input type="checkbox" id="ck5" data-ck="ck5"><label for="ck5">Export Portainer stacks (or snapshot <code>/data</code>) on a schedule</label></div>
+            <div class="check-row"><input type="checkbox" id="ck6" data-ck="ck6"><label for="ck6">Re-enable Home Assistant when a USB radio is attached</label></div>
+            <div class="check-row"><input type="checkbox" id="ck7" data-ck="ck7"><label for="ck7">Evaluate WireGuard for remote access (the only sanctioned way "off the LAN")</label></div>
+            <p class="qp-progress" id="qp-progress">0 of 7 done</p>
+          </div>
+          <div class="source-spread">
+            <h3>Where this lives</h3>
+            <dl>
+              <dt>nerdnest/compose.yml</dt><dd>bootstrap entry — Portainer only</dd>
+              <dt>&lt;service&gt;/compose.yml</dt><dd>stack definitions pasted into Portainer</dd>
+              <dt>nginx/conf/nginx.conf</dt><dd>the vhosts behind <code>*.home</code></dd>
+              <dt>homepage/config/</dt><dd>dashboard services + widgets</dd>
+              <dt>*.example files</dt><dd>variable names; values live in stack env</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Done means</div>
+          <p>Seven ticks, and the box is boring in the best way: names resolve, secrets are uncommitted, and a dead Pi is an inconvenience rather than a loss.</p>
+        </aside>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="doc-foot">
+    <span>Self-Hosting on a Raspberry Pi · the nerdnest stack</span>
+    <span><a href="homelab.md">Raw guide (Markdown)</a> · <a href="../../output.html">eDocs home</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* theme */
+  var root=document.documentElement, btn=document.getElementById('theme-toggle');
+  function paint(){var d=root.getAttribute('data-theme')==='dark';btn.textContent=d?'☾ Dark':'☀ Light';btn.setAttribute('aria-pressed',d?'true':'false');}
+  paint();
+  btn.addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('edocs-theme',n);}catch(e){}paint();});
+
+  /* scroll spy */
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){
+    var y=window.scrollY+120,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  /* reading modes */
+  var mf=document.getElementById('mode-full'),mq=document.getElementById('mode-quick');
+  function setMode(q){document.body.classList.toggle('mode-quick',q);mf.setAttribute('aria-pressed',String(!q));mq.setAttribute('aria-pressed',String(q));}
+  mf.addEventListener('click',function(){setMode(false);});
+  mq.addEventListener('click',function(){setMode(true);});
+
+  /* section filter */
+  var input=document.getElementById('rail-search'),count=document.getElementById('rail-count');
+  var all=[].slice.call(document.querySelectorAll('.body-section'));
+  input.addEventListener('input',function(){
+    var q=input.value.trim().toLowerCase(),shown=0;
+    all.forEach(function(s){
+      var hit=!q||s.textContent.toLowerCase().indexOf(q)>-1;
+      s.style.display=hit?'':'none';if(hit)shown++;
+    });
+    count.textContent=shown+' of '+all.length+' sections';
+  });
+
+  /* checklist persistence */
+  var KEY='edocs-homelab-next',saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  var boxes=[].slice.call(document.querySelectorAll('input[data-ck]'));
+  boxes.forEach(function(b){if(saved[b.dataset.ck])b.checked=true;});
+  function progress(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    document.getElementById('qp-progress').textContent=done+' of '+boxes.length+' done';
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){
+    saved[b.dataset.ck]=b.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+    progress();
+  });});
+  progress();
+})();
+</script>
+</body>
+</html>

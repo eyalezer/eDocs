@@ -6,14 +6,15 @@ This guide covers running a complete home lab from a single Docker Compose tree 
 
 - **Pi-hole** for DNS and ad blocking — and for serving the `*.home` names every service lives behind
 - **nginx** as a plain-HTTP reverse proxy, so every service gets a clean URL instead of a port number
-- **Portainer**, **qBittorrent**, **Samba**, **nAlpine** (DLNA), and the **homepage** dashboard
+- **Portainer** as the ops layer: the only thing booted by compose, and the runtime every other service runs in as a stack
+- **qBittorrent**, **Samba**, **nAlpine** (DLNA), and the **homepage** dashboard
 - An ops story that survives contact with reality: updates, rebuilds, backups, troubleshooting
 
 Three principles shape the whole stack:
 
 1. **Names over IPs.** Every service is reachable as `http://<service>.home`; nothing depends on remembering an address.
 2. **Plain HTTP inside a trusted LAN.** No certificate dance, no client cert stores. Remote access, if ever needed, belongs on a VPN — not on public ports with self-signed TLS.
-3. **A clone plus three `.env` copies rebuilds the box.** Secrets live in gitignored `.env` files; everything else is reproducible from the repository.
+3. **The repo is the design, Portainer is the runtime.** Compose files in git are the canonical definitions; the live box runs them as Portainer stacks, and secrets live in Portainer's stack environment — never in git. A clone plus the Portainer UI rebuilds the box.
 
 What is deliberately *not* here: automatic update agents (removed — updates are manual or through Portainer), Immich (moved off the Pi to a GPU box; it gets its own guide), and a TLS edge (see "What We Removed, and Why").
 
