@@ -118,6 +118,24 @@ button{font-family:inherit;cursor:pointer}
 .guide-card:hover .open .arr{transform:translateX(3px)}
 .guide-card .src{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-muted)}
 
+/* ---------- Field notes ---------- */
+.notes{padding:0 0 var(--space-4xl)}
+.note-card{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-lg) var(--space-xl);
+  padding:var(--space-2xl) var(--space-3xl);background:var(--surface-container-lowest);
+  border:1px solid var(--border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-md);
+  transition:transform .2s cubic-bezier(.4,0,.2,1),box-shadow .2s;color:inherit;
+}
+.note-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);text-decoration:none}
+.note-card .icon{width:44px;height:44px;display:grid;place-items:center;font-size:21px;background:var(--gradient-primary);border-radius:var(--radius-lg);color:#fff;box-shadow:var(--shadow-accent)}
+.note-card h2{font-family:var(--font-headline);font-size:18px;letter-spacing:-.01em;line-height:1.2}
+.note-card .desc{color:var(--fg-2);font-size:13.5px;margin-top:4px}
+.note-card .src{display:block;font-family:var(--font-mono);font-size:11.5px;color:var(--fg-muted);margin-top:6px}
+.note-card .open{display:inline-flex;align-items:center;gap:var(--space-sm);padding:8px 18px;border-radius:var(--radius-pill);background:var(--gradient-primary);color:#fff;font-weight:700;font-size:13px;box-shadow:var(--shadow-accent);white-space:nowrap}
+.note-card:hover .open{text-decoration:none}
+.note-card .open .arr{transition:transform .2s}
+.note-card:hover .open .arr{transform:translateX(3px)}
+
 /* ---------- Repo strip ---------- */
 .repo-strip{
   margin:var(--space-2xl) 0 var(--space-5xl);
@@ -155,6 +173,8 @@ footer{
 
 @media (max-width:820px){
   .guide-grid{grid-template-columns:1fr}
+  .note-card{grid-template-columns:auto 1fr}
+  .note-card .open{grid-column:2;justify-self:start}
   .cover{padding-top:var(--space-4xl)}
 }
 </style>
@@ -232,6 +252,19 @@ footer{
         </div>
       </details>
     </div>
+  </section>
+
+  <section class="notes" aria-label="Field notes">
+    <p class="section-label">Field notes</p>
+    <a class="note-card" href="notes/gpu-tuning.html">
+      <span class="icon" aria-hidden="true">⚡</span>
+      <span class="nt-main">
+        <h2>GPU Power Cap &amp; Undervolt</h2>
+        <p class="desc">The 120 W cap and 850 mV curve cap this box runs for AI and gaming — recipe, reset commands, and what survives a reboot.</p>
+        <span class="src">source: notes/gpu-tuning.md</span>
+      </span>
+      <span class="open">Open note <span class="arr">→</span></span>
+    </a>
   </section>
 
   <footer>
