@@ -4,4 +4,4 @@ Quick notes and reference material. Unlike the guides, these are informal and ma
 
 ## Contents
 
-*No notes in this section yet.*
+*   [gpu-tuning.md](gpu-tuning.md) — GPU power cap & undervolt recipe for the AI + gaming box
