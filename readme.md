@@ -21,8 +21,7 @@ If you are looking for a specific guide, please check the list of key documents 
 -   `/guides/streaming`: Streaming-related guides and tutorials
 -   `/specs`: Detailed technical specifications for projects
 -   `/notes`: Quick notes and reference material
--   `/scripts`: site-check script used by CI
--   `/.github/workflows`: site checks pipeline
+-   `/scripts`: site guardrails and the publish script
 
 ---
 
@@ -30,9 +29,9 @@ If you are looking for a specific guide, please check the list of key documents 
 
 This repo is also a static site: **https://eyalezer.github.io/eDocs/**
 
--   **How publishing works:** GitHub Pages serves this repo's `main` branch as-is (`.nojekyll`, no build step). Push to `main` and the site updates within a minute — there is no deploy branch and no build artifact; the repo *is* the site.
+-   **How publishing works:** GitHub Pages serves this repo's `main` branch as-is (`.nojekyll`, no build step, no runners). Publishing is pushing: `bash scripts/publish.sh` runs the guardrails and then pushes `main`; the site updates within a minute. There is no deploy branch and no build artifact — the repo *is* the site. Use `bash scripts/publish.sh --check` to run the guardrails without pushing.
 -   **Naming:** every page directory contains an `index.html`, and that is its URL (`/`, `/guides/homelab/`, …). The Markdown source sits next to the page it renders (`guides/homelab/homelab.md` → `guides/homelab/index.html`). The root `index.html` is the hub.
--   **Guardrail:** `.github/workflows/site.yml` runs `scripts/check_site.py` on every push and pull request: internal links must resolve, nothing still links to the old `output.html` names, and every guide page keeps its Markdown source beside it.
+-   **Guardrail:** `scripts/check_site.py`, run by the publish script: internal links must resolve, nothing still links to the old `output.html` names, and every guide page keeps its Markdown source beside it. There is no CI workflow on purpose — the site publishes without runners, so the guardrails run at publish time instead.
 
 ---
 
