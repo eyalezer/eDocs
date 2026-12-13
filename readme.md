@@ -1,33 +1,12 @@
 # eDocs: A Collection of Tech Guides and Notes
 
-Welcome to eDocs! This repository is a personal collection of public documentation, guides, and notes on various tech topics.
+A personal collection of field guides and notes on self-hosting, homelab infrastructure, and local AI. Each guide is written in Markdown and rendered as a standalone HTML page; the rendered pages are published as a static site.
 
-The goal is to share knowledge and provide useful, up-to-date information.
-
----
-
-## 🚀 Getting Started
-
-All documentation is written in Markdown (`.md`). You can browse the repository directly to find the document you need.
-
-If you are looking for a specific guide, please check the list of key documents below or use the search functionality provided by the repository host.
-
-### Directory Structure
-
--   `/guides/ai`: AI-related guides (local model hosting, etc.)
--   `/guides/homelab`: Home-lab and self-hosting guides
--   `/guides/setup`: Step-by-step setup and installation tutorials
--   `/guides/tools`: Tool-specific documentation and usage guides
--   `/guides/streaming`: Streaming-related guides and tutorials
--   `/specs`: Detailed technical specifications for projects
--   `/notes`: Quick notes and reference material
--   `/scripts`: site guardrails and the publish script
+**Site:** https://eyalezer.github.io/eDocs/
 
 ---
 
 ## 🌐 The Published Site
-
-This repo is also a static site: **https://eyalezer.github.io/eDocs/**
 
 -   **How publishing works:** GitHub Pages serves this repo's `main` branch as-is (`.nojekyll`, no build step, no runners). Publishing is pushing: `bash scripts/publish.sh` runs the guardrails and then pushes `main`; the site updates within a minute. There is no deploy branch and no build artifact — the repo *is* the site. Use `bash scripts/publish.sh --check` to run the guardrails without pushing.
 -   **Naming:** every page directory contains an `index.html`, and that is its URL (`/`, `/guides/homelab/`, …). The Markdown source sits next to the page it renders (`guides/homelab/homelab.md` → `guides/homelab/index.html`). The root `index.html` is the hub.
@@ -35,24 +14,35 @@ This repo is also a static site: **https://eyalezer.github.io/eDocs/**
 
 ---
 
-## 📚 Key Documents
+## 📁 What's in the Repo
 
-Here are some of the most frequently accessed documents. Add new important guides to this list as they are created.
-
-*   **[Guide: Sunshine & Moonlight Local Streaming Guide](guides/streaming/streaming.md)**
-*   **[Guide: Local AI Model Hosting](guides/ai/local-hosting.md)**
-*   **[Guide: Self-Hosting on a Raspberry Pi — The nerdnest Stack](guides/homelab/homelab.md)**
-*   *(More documents will be linked here)*
+| Path | Status | Contents |
+| --- | --- | --- |
+| `index.html` | live | Site hub — links to every guide page |
+| `guides/streaming/` | live | Sunshine & Moonlight local streaming (`streaming.md` + page) |
+| `guides/ai/` | live | Local AI model hosting (`local-hosting.md` + page) |
+| `guides/homelab/` | live | Self-hosting on a Raspberry Pi, the nerdnest stack (`homelab.md` + page) |
+| `guides/setup/` | planned | Setup and installation tutorials — empty for now |
+| `guides/tools/` | planned | Tool-specific usage guides — empty for now |
+| `specs/` | planned | Detailed technical specifications — empty for now |
+| `notes/` | planned | Quick notes and reference material — empty for now |
+| `scripts/` | tooling | `check_site.py` (guardrails) and `publish.sh` (publish pipeline) |
 
 ---
 
-## ✍️ How to Contribute
+## 📚 Key Documents
 
-Contributions are welcome! If you find something that is out of date, unclear, or missing, please feel free to open an issue or submit a pull request.
+The Markdown sources, in case you prefer raw text to the rendered pages:
 
-1.  **Clone the repository** to your local machine.
-2.  **Create or edit** the relevant Markdown (`.md`) file in the appropriate folder.
-3.  **Commit your changes** with a clear and descriptive message.
-4.  **Push your changes** and open a pull request for review.
+*   **[Sunshine & Moonlight Local Streaming Guide](guides/streaming/streaming.md)**
+*   **[Local AI Model Hosting](guides/ai/local-hosting.md)**
+*   **[Self-Hosting on a Raspberry Pi — The nerdnest Stack](guides/homelab/homelab.md)**
 
-If you are unsure where to add new documentation, please mention it in an issue.
+---
+
+## ✍️ Adding a Guide
+
+1.  Create `guides/<topic>/` and write `<topic>.md` there.
+2.  Build the rendered page as `guides/<topic>/index.html` (one self-contained file: inline CSS/JS, no external dependencies beyond web fonts).
+3.  Add a card to the root `index.html` hub and a line to the table above.
+4.  Run `bash scripts/publish.sh` — it checks the site and pushes.

@@ -473,7 +473,7 @@ cmake --build build-cuda -j 8</pre></div>
         <span class="step">CPU fallback</span>
       </span>
       <span class="arr">→</span>
-      <span class="step accent">OpenAI API · <pc-ip>:9090</span><span class="arr">→</span>
+      <span class="step accent">OpenAI API · &lt;pc-ip&gt;:9090</span><span class="arr">→</span>
       <span class="step">pi / Pendant</span>
     </div>
 
@@ -544,7 +544,7 @@ cmake --build build-cuda -j 8</pre></div>
 
     <h3>Point pi at the server</h3>
     <p>One environment variable is all the wiring there is:</p>
-    <div class="kami-code"><pre>$env:LLAMA_SERVER_URL = "http://<pc-ip>:9090"</pre></div>
+    <div class="kami-code"><pre>$env:LLAMA_SERVER_URL = "http://&lt;pc-ip&gt;:9090"</pre></div>
     <p><code>pi-llama-cpp</code> reads <code>LLAMA_SERVER_URL</code> to set up the model information for pi or Pendant — the alias you served (<code>--alias Qwen4</code>) becomes selectable automatically. Use <code>http://127.0.0.1:9090</code> if the agent runs on the same machine as the server; the LAN IP if it doesn't.</p>
 
     <h3>Pendant (VS Code)</h3>

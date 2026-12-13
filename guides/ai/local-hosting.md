@@ -94,7 +94,7 @@ graph LR
     A[GGUF Model File] --> B[llama-server.exe]
     B --> C[NVIDIA GPU]
     B --> D[CPU Fallback]
-    C --> E[OpenAI-compatible server<br/>http://<pc-ip>:9090]
+    C --> E[OpenAI-compatible server on the PC (port 9090)]
     D --> E
     E --> F[pi agent / Pendant]
 ```
