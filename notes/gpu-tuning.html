@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-ha-style="document">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Power Cap &amp; Undervolt · eDocs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('edocs-theme');}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+  :root{
+    --bg:#fff8f6; --surface:#ffffff; --surface-2:#fff1ea; --surface-3:#ffe7db;
+    --fg-1:#1c1917; --fg-2:#44403c; --fg-muted:#6b6560;
+    --primary:#a03b00; --primary-2:#7b40e0; --accent:#0e7490;
+    --line:rgba(28,25,23,.12); --line-soft:rgba(28,25,23,.07);
+    --hero-grad:linear-gradient(135deg,#a03b00 0%,#7b40e0 100%);
+    --gradient-text:linear-gradient(135deg,#a03b00 0%,#7b40e0 100%);
+    --code-bg:#fbf3ee; --code-line:rgba(28,25,23,.06);
+    --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --shadow:0 18px 50px -30px rgba(28,25,23,.35);
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-mono:'SFMono-Regular',ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace;
+  }
+  :root[data-theme="dark"]{
+    --bg:#060B18; --surface:#0B1426; --surface-2:#101D35; --surface-3:#162544;
+    --fg-1:#F8FAFC; --fg-2:#CBD5E1; --fg-muted:#8296b0;
+    --primary:#FF6B35; --primary-2:#a78bfa; --accent:#00D4FF;
+    --line:rgba(148,163,184,.16); --line-soft:rgba(148,163,184,.09);
+    --hero-grad:linear-gradient(135deg,#FF8A5C 0%,#B79CFF 100%);
+    --gradient-text:linear-gradient(135deg,#FF8A5C 0%,#B79CFF 100%);
+    --code-bg:#0B1426; --code-line:rgba(148,163,184,.08);
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --shadow:0 18px 50px -28px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{font-family:var(--font-body);background:var(--bg);color:var(--fg-2);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--primary);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+  .gradient-text{background:var(--gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .document-shell{max-width:1120px;margin:0 auto;padding:28px 22px 90px}
+
+  /* ---------- cover ---------- */
+  .cover{border-bottom:1px solid var(--line);padding-bottom:28px}
+  .cover-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}
+  .cover-top a{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;color:var(--fg-muted)}
+  .cover-tag{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface)}
+  .cover h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.02em;color:var(--fg-1);max-width:22ch}
+  .deck{margin-top:16px;font-size:1.05rem;line-height:1.7;color:var(--fg-2);max-width:64ch}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted);border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:var(--surface)}
+  .caveat-box{margin-top:24px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;background:var(--surface);padding:14px 18px;font-size:.88rem;color:var(--fg-2);max-width:80ch}
+  .caveat-box strong{color:var(--fg-1)}
+
+  /* ---------- shell grid ---------- */
+  .shell-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px;margin-top:38px;align-items:start}
+  .reader-rail{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+  .rail-block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .rail-label{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:10px}
+  .toc{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .toc a{display:block;font-size:.82rem;color:var(--fg-2);padding:7px 10px;border-radius:6px;border-left:2px solid transparent}
+  .toc a:hover{background:var(--surface-2);text-decoration:none}
+  .toc a.active{color:var(--primary);border-left-color:var(--primary);background:var(--surface-2);font-weight:600}
+  .toc .n{font-family:var(--font-mono);font-size:.68rem;color:var(--fg-muted);margin-right:8px}
+  .rail-note{font-size:.76rem;color:var(--fg-muted);line-height:1.55}
+
+  .body-sheet{display:flex;flex-direction:column;gap:44px;min-width:0}
+  .body-section{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:26px;align-items:start}
+  .body-section > .bs-main{min-width:0}
+  .bs-kicker{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+  .body-section h2{font-family:var(--font-display);font-size:1.42rem;font-weight:700;letter-spacing:-.01em;color:var(--fg-1);margin-bottom:12px}
+  .body-section p{margin-bottom:12px;max-width:70ch}
+  .body-section p:last-child{margin-bottom:0}
+  .evidence-margin{border-left:2px solid var(--line);padding-left:16px;font-size:.8rem;line-height:1.6;color:var(--fg-muted);align-self:start;position:sticky;top:24px}
+  .evidence-margin .em-label{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+  .evidence-margin p{margin:0 0 8px;max-width:none}
+
+  /* ---------- command cards ---------- */
+  .cmd-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+  .cmd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line-soft);background:var(--surface-2)}
+  .cmd-head .lang{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted)}
+  .copy-btn{min-height:30px;padding:4px 12px;font-family:var(--font-mono);font-size:.7rem;color:var(--fg-2);background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+  .copy-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .cmd-card pre{padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--fg-1);background:var(--code-bg)}
+  .cmd-card pre .cmt{color:var(--fg-muted)}
+  .note-list{list-style:none;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+  .note-list li{position:relative;padding-left:20px;font-size:.9rem}
+  .note-list li::before{content:"—";position:absolute;left:0;color:var(--primary)}
+  .note-list code, td code, p code{font-family:var(--font-mono);font-size:.82em;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:4px;padding:1px 6px;color:var(--fg-1)}
+
+  /* ---------- fact table ---------- */
+  .fact-table{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  .fact-table th{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);text-align:left;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .fact-table td{padding:11px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--fg-2)}
+  .fact-table tr:last-child td{border-bottom:none}
+  .fact-table .val{color:var(--fg-1);font-weight:600}
+  .pill{display:inline-block;font-family:var(--font-mono);font-size:.66rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line)}
+  .pill.ok{color:var(--ok);border-color:var(--ok)}
+  .pill.bad{color:var(--bad);border-color:var(--bad)}
+
+  /* ---------- why cards ---------- */
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 4px}
+  .why-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+  .why-card h3{font-family:var(--font-display);font-size:.98rem;font-weight:600;color:var(--fg-1);margin-bottom:6px}
+  .why-card p{font-size:.86rem;margin:0}
+
+  /* ---------- question panel ---------- */
+  .question-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow);margin-top:14px}
+  .question-panel h3{font-family:var(--font-display);font-size:1.02rem;font-weight:600;color:var(--fg-1);margin-bottom:4px}
+  .qp-sub{font-size:.8rem;color:var(--fg-muted);margin-bottom:14px}
+  .check-row{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line-soft)}
+  .check-row:last-of-type{border-bottom:none}
+  .check-row input{width:18px;height:18px;margin-top:3px;accent-color:var(--primary);flex:none;cursor:pointer}
+  .check-row label{font-size:.88rem;color:var(--fg-2);cursor:pointer}
+  .check-row input:checked + label{color:var(--fg-muted);text-decoration:line-through}
+  .qp-progress{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted);margin-top:12px}
+
+  .source-spread{margin-top:52px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--fg-muted)}
+  .source-spread a{font-family:var(--font-mono);font-size:.76rem}
+
+  .theme-toggle{position:fixed;right:18px;bottom:18px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;font-family:var(--font-mono);font-size:.76rem;color:var(--fg-1);background:var(--surface);border:1px solid var(--line);border-radius:999px;cursor:pointer;box-shadow:var(--shadow)}
+  .theme-toggle:hover{border-color:var(--primary)}
+
+  @media (max-width: 900px){
+    .shell-grid{grid-template-columns:1fr;gap:26px}
+    .reader-rail{position:static}
+    .body-section{grid-template-columns:1fr}
+    .evidence-margin{position:static;border-left:none;border-top:2px solid var(--line);padding:12px 0 0}
+    .why-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="document-shell">
+
+  <header class="cover">
+    <div class="cover-top">
+      <a href="../../index.html">← eDocs home</a>
+      <span class="cover-tag">Field note · GPU</span>
+    </div>
+    <h1>GPU Power Cap &amp; <span class="gradient-text">Undervolt</span></h1>
+    <p class="deck">One card, two jobs: sustained LLM inference and gaming / streamed play. Capping the power limit and undervolting keeps it cool and quiet under sustained load at nearly the same clocks. This note is the exact recipe — reproducible, and reversible.</p>
+    <div class="cover-meta">
+      <span class="chip">120 W power cap</span>
+      <span class="chip">850 mV curve cap</span>
+      <span class="chip">AI + gaming box</span>
+      <span class="chip">Windows · admin terminal</span>
+    </div>
+    <div class="caveat-box"><strong>Before you trust it:</strong> undervolting can destabilize the card. Prove every change under both loads — a gaming session and an AI run — before relying on it. Artifacts, driver resets, or crashes mean back off: <code>simple-nvidia-undervolt clear</code>, then retune at a higher mV cap.</div>
+  </header>
+
+  <div class="shell-grid">
+    <aside class="reader-rail">
+      <div class="rail-block">
+        <div class="rail-label">Sections</div>
+        <ul class="toc" id="toc">
+          <li><a href="#recipe"><span class="n">01</span>Recipe</a></li>
+          <li><a href="#reset"><span class="n">02</span>Reset</a></li>
+          <li><a href="#persistence"><span class="n">03</span>What survives a reboot</a></li>
+          <li><a href="#why"><span class="n">04</span>Why both workloads care</a></li>
+          <li><a href="#stability"><span class="n">05</span>Stability check</a></li>
+        </ul>
+      </div>
+      <div class="rail-block">
+        <div class="rail-label">Note</div>
+        <p class="rail-note">Informal tier: this page renders <code>notes/gpu-tuning.md</code>. Commands are the ones actually run on this box.</p>
+      </div>
+    </aside>
+
+    <main class="body-sheet">
+
+      <section class="body-section" id="recipe">
+        <div class="bs-main">
+          <div class="bs-kicker">01 · Apply</div>
+          <h2>The recipe</h2>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="lang">powershell · power cap</span><button class="copy-btn" type="button" data-copy="cmd1">Copy</button></div>
+            <pre id="cmd1"><span class="cmt"># Cap GPU power draw at 120 W (admin terminal)</span>
+nvidia-smi -i 0 -pl 120</pre>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="lang">powershell · undervolt</span><button class="copy-btn" type="button" data-copy="cmd2">Copy</button></div>
+            <pre id="cmd2"><span class="cmt"># Cap the V/F curve at 850 mV (flattens the top segment)</span>
+simple-nvidia-undervolt tune --mv 850</pre>
+          </div>
+          <ul class="note-list">
+            <li><code>nvidia-smi -i 0 -pl 120</code> sets GPU 0's power limit to 120 W.</li>
+            <li><code>--mv 850</code> means "never exceed 850 mV at the top of the V/F curve" — the tool flattens the curve above that point. The <code>tune</code> verb is implicit.</li>
+            <li>Both need admin rights; the undervolt tool prompts for elevation from a normal terminal.</li>
+            <li>Tool: <a href="https://github.com/vuplea/simple-nvidia-undervolt">simple-nvidia-undervolt</a> — talks to the driver directly, no background process. Pascal → Blackwell.</li>
+          </ul>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Why a curve cap</div>
+          <p>Only the top segment of the V/F curve matters: that's where the card sits under load. Capping voltage there trades almost nothing for heat and noise.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="reset">
+        <div class="bs-main">
+          <div class="bs-kicker">02 · Revert</div>
+          <h2>Reset</h2>
+          <table class="fact-table">
+            <thead><tr><th>What to reset</th><th>Command</th><th>Effect</th></tr></thead>
+            <tbody>
+              <tr><td class="val">Undervolt</td><td><code>simple-nvidia-undervolt clear</code></td><td>Stock curve; removes the logon re-apply</td></tr>
+              <tr><td class="val">Clocks</td><td><code>nvidia-smi -i 0 -rgc</code></td><td>Resets GPU clock offsets only</td></tr>
+              <tr><td class="val">Power cap</td><td><code>nvidia-smi -i 0 -rpl</code></td><td>Power limit back to default</td></tr>
+            </tbody>
+          </table>
+          <p>Watch the flags: <code>-rgc</code> resets <em>clocks</em> only. The power-limit reset flag is <code>-rpl</code>.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Keep one away</div>
+          <p>If a tuned card misbehaves mid-session, the reset block above is the whole escape hatch — no curve editor, no reboot dance.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="persistence">
+        <div class="bs-main">
+          <div class="bs-kicker">03 · Behaviour</div>
+          <h2>What survives a reboot</h2>
+          <table class="fact-table">
+            <thead><tr><th>Setting</th><th>After reboot / driver reload</th><th>How</th></tr></thead>
+            <tbody>
+              <tr><td class="val">Undervolt</td><td><span class="pill ok">persists</span></td><td>Re-applies at logon by default; <code>--no-persist</code> opts out; <code>clear</code> removes it</td></tr>
+              <tr><td class="val">Power cap</td><td><span class="pill bad">volatile</span></td><td><code>nvidia-smi</code> settings are gone — re-apply or schedule it after restarts</td></tr>
+            </tbody>
+          </table>
+          <p>Check state without touching anything: <code>simple-nvidia-undervolt status</code> (curve offset, memory clock, logon re-apply) and <code>watch</code> (live voltage / clocks / temp / power) are read-only and need no elevation.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">The asymmetry</div>
+          <p>One half of this setup survives reboots and the other doesn't. After any Windows update or driver swap, expect the cap to be gone even though the undervolt is still in place.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="why">
+        <div class="bs-main">
+          <div class="bs-kicker">04 · Rationale</div>
+          <h2>Why both workloads care</h2>
+          <div class="why-grid">
+            <div class="why-card">
+              <h3>AI inference</h3>
+              <p>Long runs pin the card at the power limit. A lower voltage cap cuts heat and fan noise at essentially the same clocks, so clocks stay steady across a whole session instead of sagging as the card heats.</p>
+            </div>
+            <div class="why-card">
+              <h3>Gaming / streaming</h3>
+              <p>The same cap trades a sliver of peak framerate for a cool, quiet host — and a steady clock matters for the encode as much as for the framerate.</p>
+            </div>
+          </div>
+          <p>Referenced by the <a href="../guides/ai/index.html">AI hosting guide</a> and the <a href="../guides/streaming/index.html">streaming guide</a>: same GPU, same two jobs.</p>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">One machine</div>
+          <p>The cap and the curve are box-wide, not per-workload: whatever helps a 40-minute inference run also helps a 40-minute raid night.</p>
+        </aside>
+      </section>
+
+      <section class="body-section" id="stability">
+        <div class="bs-main">
+          <div class="bs-kicker">05 · Verify</div>
+          <h2>Stability check</h2>
+          <p>After any change, prove it under both loads before trusting it. Ticks persist in this browser.</p>
+          <div class="question-panel">
+            <h3>Prove it under both loads</h3>
+            <p class="qp-sub">A tuned card that fails under load is worse than a stock one.</p>
+            <div class="check-row"><input type="checkbox" id="ck1" data-ck><label for="ck1">Survived a gaming session at the new cap and curve</label></div>
+            <div class="check-row"><input type="checkbox" id="ck2" data-ck><label for="ck2">Survived an AI run (long inference, not a toy prompt)</label></div>
+            <div class="check-row"><input type="checkbox" id="ck3" data-ck><label for="ck3">Reset block one command away if it misbehaves</label></div>
+            <p class="qp-progress" id="ck-prog">0 of 3 done</p>
+          </div>
+        </div>
+        <aside class="evidence-margin">
+          <div class="em-label">Failure modes</div>
+          <p>Artifacts, driver resets, or crashes under load: back off with <code>clear</code>, then retune at a higher mV cap. Stability beats the last 10 watts.</p>
+        </aside>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="source-spread">
+    <span>eDocs · rendered from <a href="gpu-tuning.md">notes/gpu-tuning.md</a></span>
+    <a href="../../index.html">back to guide home</a>
+  </div>
+</div>
+
+<button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button>
+
+<script>
+(function(){
+  /* theme */
+  var root=document.documentElement, btn=document.getElementById('theme-toggle');
+  function paint(){var d=root.getAttribute('data-theme')==='dark';btn.textContent=d?'☾ Dark':'☀ Light';btn.setAttribute('aria-pressed',d?'true':'false');}
+  paint();
+  btn.addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('edocs-theme',n);}catch(e){}paint();});
+
+  /* scroll spy */
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){
+    var y=window.scrollY+140,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  }
+  document.addEventListener('scroll',spy,{passive:true});spy();
+
+  /* copy buttons */
+  [].slice.call(document.querySelectorAll('.copy-btn')).forEach(function(b){
+    b.addEventListener('click',function(){
+      var src=document.getElementById(b.getAttribute('data-copy'));
+      var text=src.innerText;
+      function done(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o;},1200);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+      function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
+    });
+  });
+
+  /* stability checklist, persisted */
+  var KEY='edocs-gpu-note-check';
+  var boxes=[].slice.call(document.querySelectorAll('input[data-ck]'));
+  var prog=document.getElementById('ck-prog');
+  var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  boxes.forEach(function(b){if(saved[b.id])b.checked=true;});
+  function tick(){
+    var n=boxes.filter(function(b){return b.checked;}).length;
+    prog.textContent=n+' of '+boxes.length+' done';
+    var st={};boxes.forEach(function(b){st[b.id]=b.checked;});
+    try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+  }
+  boxes.forEach(function(b){b.addEventListener('change',tick);});
+  tick();
+})();
+</script>
+</body>
+</html>

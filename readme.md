@@ -9,7 +9,7 @@ A personal collection of field guides and notes on self-hosting, homelab infrast
 ## 🌐 The Published Site
 
 -   **How publishing works:** GitHub Pages serves this repo's `main` branch as-is (`.nojekyll`, no build step, no runners). Publishing is pushing: `bash scripts/publish.sh` runs the guardrails and then pushes `main`; the site updates within a minute. There is no deploy branch and no build artifact — the repo *is* the site. Use `bash scripts/publish.sh --check` to run the guardrails without pushing.
--   **Naming:** every page directory contains an `index.html`, and that is its URL (`/`, `/guides/homelab/`, …). The Markdown source sits next to the page it renders (`guides/homelab/homelab.md` → `guides/homelab/index.html`). The root `index.html` is the hub.
+-   **Naming:** every page directory contains an `index.html`, and that is its URL (`/`, `/guides/homelab/`, …). The Markdown source sits next to the page it renders (`guides/homelab/homelab.md` → `guides/homelab/index.html`). The root `index.html` is the hub. Note pages pair the same way but sit flat next to their md (`notes/gpu-tuning.md` → `notes/gpu-tuning.html`).
 -   **Guardrail:** `scripts/check_site.py`, run by the publish script: internal links must resolve, nothing still links to the old `output.html` names, and every guide page keeps its Markdown source beside it. There is no CI workflow on purpose — the site publishes without runners, so the guardrails run at publish time instead.
 
 ---
@@ -25,7 +25,7 @@ A personal collection of field guides and notes on self-hosting, homelab infrast
 | `guides/setup/` | planned | Setup and installation tutorials — empty for now |
 | `guides/tools/` | planned | Tool-specific usage guides — empty for now |
 | `specs/` | planned | Detailed technical specifications — empty for now |
-| `notes/` | reference | GPU power cap & undervolt for the AI + gaming box (`gpu-tuning.md`) |
+| `notes/` | reference | GPU power cap & undervolt for the AI + gaming box (`gpu-tuning.md` + `gpu-tuning.html`) |
 | `scripts/` | tooling | `check_site.py` (guardrails) and `publish.sh` (publish pipeline) |
 
 ---
