@@ -40,13 +40,16 @@ def resolve(ref, base_dir):
 
 def check_link(target, source_rel):
     if target is None:
-        return True
+        return True, ""
+    if os.path.commonpath([ROOT, target]) != ROOT:
+        return False, f"{source_rel}: link escapes the repo root: {target}"
     if os.path.isdir(target):
-        ok = os.path.isfile(os.path.join(target, "index.html"))
-        if not ok:
+        if not os.path.isfile(os.path.join(target, "index.html")):
             return False, f"{source_rel}: link points at directory without index.html: {target}"
         return True, ""
-    return os.path.isfile(target), None
+    if not os.path.isfile(target):
+        return False, f"{source_rel}: link target does not exist: {target}"
+    return True, ""
 
 
 def main():
