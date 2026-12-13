@@ -25,6 +25,7 @@ Net: standard quantized models (`Q4_K_M` / `Q8_0`) plus the stock server is the 
 
 - Windows 10/11
 - NVIDIA GPU with CUDA support
+- The card is power-capped (120 W) and undervolted (850 mV cap) for sustained thermals — recipe and reset in [notes/gpu-tuning.md](../../notes/gpu-tuning.md)
 - CUDA Toolkit installed (v13.5 used here)
 - Git, Ninja, and Visual Studio Build Tools (LLVM/clang toolchain recommended)
 - Node.js + npm (for the `pi-llama-cpp` integration)

@@ -120,3 +120,4 @@ With everything configured, you're ready to play.
 *   **Wired is Better**: For the most stable, low-latency experience, connect both your host PC and your client device to your router using an Ethernet cable.
 *   **Use 5GHz Wi-Fi**: If you must use Wi-Fi, ensure your devices are connected to a 5GHz network, as it's much faster and less prone to interference than 2.4GHz.
 *   **Adjust Settings**: In the Moonlight client settings, you can adjust the bitrate and resolution to find the perfect balance between image quality and performance for your network.
+*   **Cool the Host GPU**: the host card runs power-capped and undervolted for quiet, steady clocks under load — recipe and reset in [notes/gpu-tuning.md](../../notes/gpu-tuning.md).
