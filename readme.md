@@ -21,6 +21,18 @@ If you are looking for a specific guide, please check the list of key documents 
 -   `/guides/streaming`: Streaming-related guides and tutorials
 -   `/specs`: Detailed technical specifications for projects
 -   `/notes`: Quick notes and reference material
+-   `/scripts`: site-check script used by CI
+-   `/.github/workflows`: site checks pipeline
+
+---
+
+## 🌐 The Published Site
+
+This repo is also a static site: **https://eyalezer.github.io/eDocs/**
+
+-   **How publishing works:** GitHub Pages serves this repo's `main` branch as-is (`.nojekyll`, no build step). Push to `main` and the site updates within a minute — there is no deploy branch and no build artifact; the repo *is* the site.
+-   **Naming:** every page directory contains an `index.html`, and that is its URL (`/`, `/guides/homelab/`, …). The Markdown source sits next to the page it renders (`guides/homelab/homelab.md` → `guides/homelab/index.html`). The root `index.html` is the hub.
+-   **Guardrail:** `.github/workflows/site.yml` runs `scripts/check_site.py` on every push and pull request: internal links must resolve, nothing still links to the old `output.html` names, and every guide page keeps its Markdown source beside it.
 
 ---
 
