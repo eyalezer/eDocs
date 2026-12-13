@@ -66,6 +66,17 @@ One stack needs the repo checkout on the Pi: **nAlpine** builds from source, so
 its stack's build context points into the clone. Keep the clone; it is also the
 mirror the sync rule below is measured against.
 
+nAlpine's image lives on the Pi, not in a registry, so it has to be built there
+before the stack can start. The reliable path is the compose command — and the
+root compose does not include nAlpine, so name the file:
+
+```sh
+docker compose -f nAlpine/compose.yml build
+```
+
+Deploy (or redeploy) the stack in Portainer afterwards. The same command is the
+rebuild path after any change to nAlpine's source.
+
 The gitignored `.env` copies still exist for running a stack *outside* Portainer
 (a second box, an experiment). On this Pi, Portainer's stack environment is the
 source of truth.
@@ -146,8 +157,12 @@ Redeploy a stack from the Portainer UI — that is the primary path. Compose
 commands remain for services run outside Portainer and for nAlpine's rebuild:
 
 ```sh
-docker compose build nalpine && docker compose up -d nalpine   # nAlpine: rebuild, don't pull
+docker compose -f nAlpine/compose.yml build   # nAlpine: rebuild, don't pull
 ```
+
+Redeploy the nAlpine stack in Portainer afterwards so the running container
+picks up the new image — a CLI `up` from that file would create a container
+Portainer does not manage.
 
 There is no update daemon on this box by choice: an agent that restarts
 containers behind your back turned out to be more trouble than the manual
@@ -181,8 +196,6 @@ pass it replaced.
 
 ## Next Steps
 
-- [ ] Point router DHCP DNS at the Pi
-- [ ] Add all `*.home` local DNS records in Pi-hole
 - [ ] Rotate anything whose password was ever committed
 - [ ] Schedule an off-box backup of the Pi's disks — Portainer `/data` first
 - [ ] Export Portainer stacks (or snapshot `/data`) on a schedule
