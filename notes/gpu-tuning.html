@@ -233,22 +233,9 @@ simple-nvidia-undervolt tune --mv 850</pre>
             <thead><tr><th>Setting</th><th>After reboot / driver reload</th><th>How</th></tr></thead>
             <tbody>
               <tr><td class="val">Undervolt</td><td><span class="pill ok">persists</span></td><td>Re-applies at logon by default; <code>--no-persist</code> opts out; <code>clear</code> removes it</td></tr>
-              <tr><td class="val">Power cap</td><td><span class="pill bad">volatile via nvidia-smi</span></td><td>Control Panel → Performance sticks (driver config store); a logon task makes the <code>nvidia-smi</code> value stick — recipe below</td></tr>
+              <tr><td class="val">Power cap</td><td><span class="pill bad">volatile via nvidia-smi</span></td><td>Gone after a reboot or driver reload — to make it persistent, set it in <strong>NVIDIA App → System → Performance → Power Maximum (%)</strong></td></tr>
             </tbody>
           </table>
-          <div class="cmd-card">
-            <div class="cmd-head"><span class="lang">powershell · persistence</span><button class="copy-btn" type="button" data-copy="cmd3">Copy</button></div>
-            <pre id="cmd3"><span class="cmt"># Re-apply the cap at every logon (admin terminal)</span>
-schtasks /Create /F /TN "GPU Power Cap" /SC ONLOGON /RL HIGHEST /TR "C:\Windows\System32\nvidia-smi.exe -i 0 -pl 120"
-
-<span class="cmt"># Stop re-applying it</span>
-schtasks /Delete /F /TN "GPU Power Cap"</pre>
-          </div>
-          <ul class="note-list">
-            <li><code>ONLOGON</code>, not <code>ONSTART</code>: the task runs in the interactive session, where the GPU is reachable — the same choice the undervolt tool makes.</li>
-            <li>Full path to <code>nvidia-smi.exe</code> (<code>where nvidia-smi</code> shows yours): an elevated task does not inherit your interactive PATH.</li>
-            <li>One source of truth: with both the Control Panel value and this task present, the task wins at every logon. A driver reload mid-session still drops the cap until next logon.</li>
-          </ul>
           <p>Check state without touching anything: <code>simple-nvidia-undervolt status</code> (curve offset, memory clock, logon re-apply) and <code>watch</code> (live voltage / clocks / temp / power) are read-only and need no elevation.</p>
         </div>
         <aside class="evidence-margin">

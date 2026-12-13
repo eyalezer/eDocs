@@ -34,18 +34,7 @@ Note: `-rgc` resets *clocks* only — the power-limit reset flag is `-rpl`.
 ## Behaviour to know
 
 - **The undervolt survives reboots:** a tuning run re-applies itself at logon by default (`--no-persist` opts out); `clear` removes that re-apply.
-- **The power cap does not (via `nvidia-smi`):** `-pl` is a runtime driver write and no flag commits it anywhere. On this box the cap only sticks when set through **NVIDIA Control Panel → Performance** — the GUI writes the driver's own config store, which the driver reads at init; the NVML write never touches that store. To keep the `nvidia-smi` value across logons, register a logon task — the same mechanism `simple-nvidia-undervolt` uses for its curve:
-
-  ```powershell
-  # Re-apply the cap at every logon (admin terminal)
-  schtasks /Create /F /TN "GPU Power Cap" /SC ONLOGON /RL HIGHEST /TR "C:\Windows\System32\nvidia-smi.exe -i 0 -pl 120"
-
-  # Stop re-applying it
-  schtasks /Delete /F /TN "GPU Power Cap"
-  ```
-
-  `ONLOGON`, not `ONSTART`: the task then runs in the interactive session, where the GPU is reachable — the same choice the undervolt tool makes. Use the full path to `nvidia-smi.exe` (`where nvidia-smi` shows yours): an elevated task does not inherit your interactive PATH.
-- **One source of truth:** if the Control Panel value and the logon task both exist, the task wins at every logon. Pick one; the other is a surprise waiting for a driver reload. Note the task only fires at logon — a driver reload mid-session still drops the cap until you log back in or re-apply by hand.
+- **The power cap does not (via `nvidia-smi`):** `-pl` is a runtime write and is gone after a reboot or driver reload. To make the cap persistent, set it in **NVIDIA App → System → Performance → Power Maximum (%)**.
 - **Check without touching anything:** `simple-nvidia-undervolt status` (curve offset, memory clock, logon re-apply) and `watch` (live voltage / clocks / temp / power) are read-only and need no elevation.
 
 ## Why both workloads care
