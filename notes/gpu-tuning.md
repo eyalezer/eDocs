@@ -4,17 +4,26 @@ One card does two jobs on this machine: sustained LLM inference (see the [AI gui
 
 ## The recipe
 
-```powershell
-# Cap GPU power draw at 120 W (admin terminal)
-nvidia-smi -i 0 -pl 120
+**Power cap — set it in the NVIDIA App, verify with `nvidia-smi`:**
 
+1. **NVIDIA App → System → Performance → Power Maximum (%)**: dial it until you reach the target (this box runs ~120 W). The App shows a percentage, never the watt number.
+2. Verify in a terminal:
+
+```powershell
+nvidia-smi
+```
+
+Read the power limit in the output — the max W your percentage maps to (the `Pwr:Usage/Cap` column). That reading is the check the App can't give you.
+
+**Undervolt:**
+
+```powershell
 # Cap the V/F curve at 850 mV (flattens the top segment; admin terminal)
 simple-nvidia-undervolt tune --mv 850
 ```
 
-- `nvidia-smi -i 0 -pl 120` sets GPU 0's power limit to 120 W.
 - [simple-nvidia-undervolt](https://github.com/vuplea/simple-nvidia-undervolt) talks to the driver directly and caps voltage by flattening the V/F curve at the value given: `--mv 850` means "never exceed 850 mV at the top of the curve". The `tune` verb is implicit. Works on Pascal → Blackwell.
-- Both need admin rights; the undervolt tool prompts for elevation from a normal terminal.
+- The App step needs no terminal; the undervolt does — the tool prompts for elevation from a normal terminal.
 
 ## Reset
 
@@ -24,17 +33,15 @@ simple-nvidia-undervolt clear
 
 # Clocks back to stock
 nvidia-smi -i 0 -rgc
-
-# Power cap back to default
-nvidia-smi -i 0 -rpl
 ```
 
-Note: `-rgc` resets *clocks* only — the power-limit reset flag is `-rpl`.
+- Power cap: set **Power Maximum (%)** back to 100% in the NVIDIA App. (`nvidia-smi -i 0 -rpl` only resets the running value, not the App's setting.)
+- Note: `-rgc` resets *clocks* only.
 
 ## Behaviour to know
 
 - **The undervolt survives reboots:** a tuning run re-applies itself at logon by default (`--no-persist` opts out); `clear` removes that re-apply.
-- **The power cap does not (via `nvidia-smi`):** `-pl` is a runtime write and is gone after a reboot or driver reload. To make the cap persistent, set it in **NVIDIA App → System → Performance → Power Maximum (%)**.
+- **The cap set in the App persists:** a cap written with `nvidia-smi -pl` is a runtime write — gone after a reboot or driver reload. App for the setting, `nvidia-smi` for the reading.
 - **Check without touching anything:** `simple-nvidia-undervolt status` (curve offset, memory clock, logon re-apply) and `watch` (live voltage / clocks / temp / power) are read-only and need no elevation.
 
 ## Why both workloads care
