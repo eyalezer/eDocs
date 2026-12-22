@@ -26,7 +26,7 @@ A personal collection of field guides and notes on self-hosting, homelab infrast
 | `guides/setup/` | planned | Setup and installation tutorials — empty for now |
 | `guides/tools/` | planned | Tool-specific usage guides — empty for now |
 | `specs/` | planned | Detailed technical specifications — empty for now |
-| `notes/` | reference | GPU power cap & undervolt for the AI + gaming box (`gpu-tuning.md` + `gpu-tuning.html`) |
+| `notes/` | reference | Field notes for the AI + gaming box: GPU power cap & undervolt (`gpu-tuning.*`), CPU & BIOS tuning (`cpu-tuning.*`) |
 | `scripts/` | tooling | `check_site.py` (guardrails) and `publish.sh` (publish pipeline) |
 
 ---

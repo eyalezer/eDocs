@@ -57,3 +57,7 @@ After any change, prove it under both loads before trusting it: a gaming session
 
 - [Local AI Model Hosting](../guides/ai/local-hosting.md) — inference on this GPU
 - [Sunshine & Moonlight Streaming Guide](../guides/streaming/streaming.md) — the same box as host
+
+## Sibling
+
+- [CPU & BIOS tuning](cpu-tuning.md) — the CPU half of the same box
