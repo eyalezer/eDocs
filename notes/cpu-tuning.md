@@ -42,10 +42,12 @@ The last ~10% of clock speed costs a disproportionate amount of wattage, and bec
 
 ## Verify
 
-- Task Manager reads 6000 MHz, and CPU-Z shows controller 1500 MHz (Gear 2).
-- HWiNFO idle package power 5–15 W — proves C-states and C10 are live.
-- Long llama.cpp run: package power caps at PL, temps hold in the mid-50s °C band, no crashes.
-- All-core crash at the chosen offset: back it one step (−0.075 → −0.050) and re-run.
+Verified on this box — all four reads confirmed. Re-run them after any BIOS change.
+
+- [x] Task Manager reads 6000 MHz, and CPU-Z shows controller 1500 MHz (Gear 2).
+- [x] HWiNFO idle package power 5–15 W — proves C-states and C10 are live.
+- [x] Long llama.cpp run: package power caps at PL, temps hold in the mid-50s °C band, no crashes.
+- [x] No all-core crash at the chosen offset (crash → back one step: −0.075 → −0.050, re-run).
 
 ## Sibling
 

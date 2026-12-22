@@ -112,10 +112,9 @@ document.documentElement.setAttribute('data-theme',t);})();
   .qp-sub{font-size:.8rem;color:var(--fg-muted);margin-bottom:14px}
   .check-row{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line-soft)}
   .check-row:last-of-type{border-bottom:none}
-  .check-row input{width:18px;height:18px;margin-top:3px;accent-color:var(--primary);flex:none;cursor:pointer}
-  .check-row label{font-size:.88rem;color:var(--fg-2);cursor:pointer}
-  .check-row input:checked + label{color:var(--fg-muted);text-decoration:line-through}
-  .qp-progress{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-muted);margin-top:12px}
+  .check-row .tick{color:var(--ok);font-weight:700;flex:none;line-height:1.65}
+  .check-row .vtext{font-size:.88rem;color:var(--fg-2)}
+  .fact-table .val .nwrap{white-space:nowrap}
 
   .source-spread{margin-top:52px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--fg-muted)}
   .source-spread a{font-family:var(--font-mono);font-size:.76rem}
@@ -160,7 +159,7 @@ document.documentElement.setAttribute('data-theme',t);})();
           <li><a href="#settings"><span class="n">01</span>BIOS settings</a></li>
           <li><a href="#traps"><span class="n">02</span>Traps</a></li>
           <li><a href="#ladder"><span class="n">03</span>Wattage ladder</a></li>
-          <li><a href="#verify"><span class="n">04</span>Verify</a></li>
+          <li><a href="#verify"><span class="n">04</span>Verified</a></li>
         </ul>
       </div>
       <div class="rail-block">
@@ -234,7 +233,7 @@ document.documentElement.setAttribute('data-theme',t);})();
           <table class="fact-table">
             <thead><tr><th>PL1 / PL2</th><th>Sustained temp</th><th>What it costs</th></tr></thead>
             <tbody>
-              <tr><td class="val">60 W <span class="pill ok">this box</span></td><td>~55 °C</td><td>Prefill 15–25% slower than 125 W; decode loses ~1–1.5 tok/s; all-core clocks ~0.8–1.2 GHz below — accepted: the speeds hold up in practice</td></tr>
+              <tr><td class="val"><span class="nwrap">60 W <span class="pill ok">this box</span></span></td><td>~55 °C</td><td>Prefill 15–25% slower than 125 W; decode loses ~1–1.5 tok/s; all-core clocks ~0.8–1.2 GHz below — accepted: the speeds hold up in practice</td></tr>
               <tr><td class="val">80 W</td><td>~64 °C</td><td>~95% of 125 W performance — the step back up if prefill ever matters more</td></tr>
               <tr><td class="val">125 W</td><td>~75 °C</td><td>Stock ceiling; full prefill speed</td></tr>
             </tbody>
@@ -249,17 +248,16 @@ document.documentElement.setAttribute('data-theme',t);})();
 
       <section class="body-section" id="verify">
         <div class="bs-main">
-          <div class="bs-kicker">04 · Verify</div>
-          <h2>Verify</h2>
-          <p>Four reads prove the whole setup. Ticks persist in this browser.</p>
+          <div class="bs-kicker">04 · Verified</div>
+          <h2>Verified</h2>
+          <p>Four reads prove the whole setup — all confirmed on this box. Re-run them after any BIOS change.</p>
           <div class="question-panel">
-            <h3>Prove it before trusting it</h3>
+            <h3>Verified on this box</h3>
             <p class="qp-sub">Each read covers a different layer: memory, idle, load, stability.</p>
-            <div class="check-row"><input type="checkbox" id="ck1" data-ck><label for="ck1">Task Manager reads 6000 MHz and CPU-Z shows controller 1500 MHz (Gear 2)</label></div>
-            <div class="check-row"><input type="checkbox" id="ck2" data-ck><label for="ck2">HWiNFO idle package power sits at 5–15 W (C-states and C10 live)</label></div>
-            <div class="check-row"><input type="checkbox" id="ck3" data-ck><label for="ck3">Long llama.cpp run caps at PL with temps in the mid-50s °C band</label></div>
-            <div class="check-row"><input type="checkbox" id="ck4" data-ck><label for="ck4">No all-core crash at the chosen offset (crash → back one step, re-run)</label></div>
-            <p class="qp-progress" id="ck-prog">0 of 4 done</p>
+            <div class="check-row"><span class="tick" aria-hidden="true">✓</span><span class="vtext">Task Manager reads 6000 MHz and CPU-Z shows controller 1500 MHz (Gear 2)</span></div>
+            <div class="check-row"><span class="tick" aria-hidden="true">✓</span><span class="vtext">HWiNFO idle package power sits at 5–15 W (C-states and C10 live)</span></div>
+            <div class="check-row"><span class="tick" aria-hidden="true">✓</span><span class="vtext">Long llama.cpp run caps at PL with temps in the mid-50s °C band</span></div>
+            <div class="check-row"><span class="tick" aria-hidden="true">✓</span><span class="vtext">No all-core crash at the chosen offset (crash → back one step, re-run)</span></div>
           </div>
         </div>
         <aside class="evidence-margin">
@@ -296,21 +294,6 @@ document.documentElement.setAttribute('data-theme',t);})();
     links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
   }
   document.addEventListener('scroll',spy,{passive:true});spy();
-
-  /* verify checklist, persisted */
-  var KEY='edocs-cpu-note-check';
-  var boxes=[].slice.call(document.querySelectorAll('input[data-ck]'));
-  var prog=document.getElementById('ck-prog');
-  var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
-  boxes.forEach(function(b){if(saved[b.id])b.checked=true;});
-  function tick(){
-    var n=boxes.filter(function(b){return b.checked;}).length;
-    prog.textContent=n+' of '+boxes.length+' done';
-    var st={};boxes.forEach(function(b){st[b.id]=b.checked;});
-    try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
-  }
-  boxes.forEach(function(b){b.addEventListener('change',tick);});
-  tick();
 })();
 </script>
 </body>
