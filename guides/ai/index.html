@@ -513,11 +513,11 @@ cmake --build build-cuda -j 8</pre></div>
         <tr><td>--port 9090</td><td>Server port</td></tr>
         <tr><td>--ctx-size 131072</td><td>Context window in tokens</td></tr>
         <tr><td>--n-gpu-layers 99</td><td>Offload all layers to GPU</td></tr>
-        <tr><td>--n-cpu-moe 36</td><td>Keep the MoE weights of the first 36 layers in system RAM — the trick that lets a 35B MoE fit alongside the rest on limited VRAM</td></tr>
+        <tr><td>--n-cpu-moe 36</td><td>Keep the MoE weights of the first 36 layers in system RAM — the trick that lets a 35B MoE fit alongside the rest on limited VRAM. Trim the number down until VRAM sits around 90–95%: every expert layer moved back to the GPU beats PCIe</td></tr>
         <tr><td>--flash-attn on</td><td>Flash attention</td></tr>
-        <tr><td>--cache-type-k / --cache-type-v q8_0</td><td>Quantize both KV caches to q8_0 — standard quantization that halves KV memory with no quality cliff</td></tr>
-        <tr><td>--threads 8</td><td>CPU threads for non-offloaded work</td></tr>
-        <tr><td>--batch-size 2048 / --ubatch-size 512</td><td>Batch / micro-batch sizes; conservative micro-batch keeps things stable at 128K context</td></tr>
+        <tr><td>--cache-type-k / --cache-type-v q8_0</td><td>Quantize both KV caches to q8_0 — standard quantization that halves KV memory with no quality cliff. On a 12 GB card at 128k context, f16 KV would need ~10 GB+ before weights even load; q4_0 is the next escape hatch</td></tr>
+        <tr><td>--threads 8</td><td>P-cores only — hyperthreads and E-cores add sync overhead and memory-bus contention, so 8 threads beat 12 or 20</td></tr>
+        <tr><td>--batch-size 2048 / --ubatch-size 512</td><td>Batch / micro-batch sizes; ubatch 512 keeps prefill VRAM spikes inside budget when huge repo contexts go in</td></tr>
         <tr><td>--load-mode none</td><td>Don't keep a spare loaded model around</td></tr>
         <tr><td>--lazy-mode on</td><td>Lazy model loading — start fast, load weights as needed</td></tr>
         <tr><td>--override-tensor per_layer_token_embd=CPU</td><td>Pin the per-layer token embedding tensor to CPU</td></tr>

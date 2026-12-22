@@ -138,11 +138,11 @@ graph LR
 | `--port 9090` | Server port |
 | `--ctx-size 131072` | Context window in tokens |
 | `--n-gpu-layers 99` | Offload all layers to GPU |
-| `--n-cpu-moe 36` | Keep the MoE weights of the first 36 layers in system RAM — the trick that lets a 35B MoE fit alongside the rest on limited VRAM |
+| `--n-cpu-moe 36` | Keep the MoE weights of the first 36 layers in system RAM — the trick that lets a 35B MoE fit alongside the rest on limited VRAM. Trim the number down until VRAM sits around 90–95%: every expert layer moved back to the GPU beats PCIe |
 | `--flash-attn on` | Flash attention |
-| `--cache-type-k / --cache-type-v q8_0` | Quantize both KV caches to q8_0 — standard quantization that halves KV memory with no quality cliff |
-| `--threads 8` | CPU threads for non-offloaded work |
-| `--batch-size 2048 / --ubatch-size 512` | Batch / micro-batch sizes; conservative micro-batch keeps things stable at 128K context |
+| `--cache-type-k / --cache-type-v q8_0` | Quantize both KV caches to q8_0 — standard quantization that halves KV memory with no quality cliff. On a 12 GB card at 128k context, f16 KV would need ~10 GB+ before weights even load; q4_0 is the next escape hatch |
+| `--threads 8` | P-cores only — hyperthreads and E-cores add sync overhead and memory-bus contention, so 8 threads beat 12 or 20 |
+| `--batch-size 2048 / --ubatch-size 512` | Batch / micro-batch sizes; ubatch 512 keeps prefill VRAM spikes inside budget when huge repo contexts go in |
 | `--load-mode none` | Don't keep a spare loaded model around |
 | `--lazy-mode on` | Lazy model loading — start fast, load weights as needed |
 | `--override-tensor per_layer_token_embd=CPU` | Pin the per-layer token embedding tensor to CPU |

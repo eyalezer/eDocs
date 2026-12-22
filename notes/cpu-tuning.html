@@ -146,7 +146,7 @@ document.documentElement.setAttribute('data-theme',t);})();
       <span class="chip">ROG Strix Z690</span>
       <span class="chip">i7 12th gen · 8P + 4E</span>
       <span class="chip">DDR5-6000 · XMP I</span>
-      <span class="chip">PL1 / PL2 125 W</span>
+      <span class="chip">PL1 / PL2 60 W</span>
       <span class="chip">−0.050 V offset</span>
     </div>
     <div class="caveat-box"><strong>Before you trust it:</strong> a negative core offset can destabilize the CPU under all-core load. Prove every step with a long llama.cpp run before relying on it — a crash means back the offset one step. Escape hatch: BIOS → <strong>Load Optimized Defaults</strong> wipes every offset and limit back to stock.</div>
@@ -159,9 +159,8 @@ document.documentElement.setAttribute('data-theme',t);})();
         <ul class="toc" id="toc">
           <li><a href="#settings"><span class="n">01</span>BIOS settings</a></li>
           <li><a href="#traps"><span class="n">02</span>Traps</a></li>
-          <li><a href="#pairing"><span class="n">03</span>CPU-side flags</a></li>
-          <li><a href="#ladder"><span class="n">04</span>Wattage ladder</a></li>
-          <li><a href="#verify"><span class="n">05</span>Verify</a></li>
+          <li><a href="#ladder"><span class="n">03</span>Wattage ladder</a></li>
+          <li><a href="#verify"><span class="n">04</span>Verify</a></li>
         </ul>
       </div>
       <div class="rail-block">
@@ -181,7 +180,7 @@ document.documentElement.setAttribute('data-theme',t);})();
             <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
             <tbody>
               <tr><td class="val">ASUS MultiCore Enhancement</td><td>Disabled — Enforce All Limits</td><td>MCE unlocks the power limits to 4095 W by default; the extra wattage buys almost nothing</td></tr>
-              <tr><td class="val">PL1 / PL2</td><td>125 W / 125 W</td><td>Caps sustained load; a higher PL2 (190 W) only buys burst responsiveness</td></tr>
+              <tr><td class="val">PL1 / PL2</td><td>60 W / 60 W</td><td>This box's pick: near-silent and cool; the prefill tax is small — see the ladder</td></tr>
               <tr><td class="val">Ai Overclock Tuner</td><td>XMP I (DDR5-6000)</td><td>ASUS-tuned sub-timings; XMP II is the stick's raw profile — benchmarks only</td></tr>
               <tr><td class="val">Memory Controller : DRAM Frequency Ratio</td><td><strong>Auto</strong></td><td>At 6000 the board forces Gear 2 (1:2) itself — see traps</td></tr>
               <tr><td class="val">CPU Core Voltage Offset</td><td>−0.050 V (Offset mode, minus)</td><td>Step to −0.075 only if the box stays stable</td></tr>
@@ -190,6 +189,7 @@ document.documentElement.setAttribute('data-theme',t);})();
               <tr><td class="val">Q-Fan (F6)</td><td>PWM for 4-pin, DC for 3-pin; AIO pump header full speed</td><td>Mode must match the connector, not preference</td></tr>
             </tbody>
           </table>
+          <p>Why the memory settings matter here: llama.cpp decode streams weights from RAM every token, so XMP I (4800 → 6000, roughly 76 → 96 GB/s) moves tokens/s more than any setting on this page. The CPU-side server flags and their full rationale live in the <a href="../guides/ai/index.html">AI hosting guide</a>.</p>
           <p>Nothing to disable for ABT or Thermal Velocity Boost: ABT is an i9 feature. A 12th-gen i7 rides Turbo Boost Max 3.0, which the limits above already tame.</p>
         </div>
         <aside class="evidence-margin">
@@ -227,39 +227,19 @@ document.documentElement.setAttribute('data-theme',t);})();
         </aside>
       </section>
 
-      <section class="body-section" id="pairing">
-        <div class="bs-main">
-          <div class="bs-kicker">03 · Runtime</div>
-          <h2>Pairing with llama.cpp</h2>
-          <p>The full server command lives in the <a href="../guides/ai/index.html">AI hosting guide</a>; these are the CPU-side flags and why they exist:</p>
-          <ul class="note-list">
-            <li><code>--threads 8</code> — P-cores only. Hyperthreads and E-cores add sync overhead and memory-bus contention; 8 threads beat 12 or 20.</li>
-            <li><code>--n-cpu-moe</code> — expert feed-forwards in system RAM while attention stays on the GPU. Trim the number down until VRAM sits around 90–95%: every expert layer moved back to the GPU beats PCIe.</li>
-            <li><code>--cache-type-k q8_0</code> / <code>--cache-type-v q8_0</code> — at 128k context on a 12 GB card, f16 KV would need ~10 GB+ before weights even load; q8_0 is what makes the window fit. q4_0 is the next escape hatch.</li>
-            <li><code>--ubatch-size 512</code> — keeps prefill VRAM spikes inside budget when a huge repo context goes in.</li>
-            <li>Decode speed is RAM-bandwidth bound: that is why XMP I (4800 → 6000, roughly 76 → 96 GB/s) moves tokens/s more than anything on this page.</li>
-          </ul>
-          <p>The GPU half of this box has its own note: <a href="gpu-tuning.html">GPU Power Cap &amp; Undervolt</a>.</p>
-        </div>
-        <aside class="evidence-margin">
-          <div class="em-label">Bandwidth, not GHz</div>
-          <p>Decode streams weights from RAM every token. Clock cuts barely show there; they show in prefill, where matrix math actually runs.</p>
-        </aside>
-      </section>
-
       <section class="body-section" id="ladder">
         <div class="bs-main">
-          <div class="bs-kicker">04 · Trade-offs</div>
+          <div class="bs-kicker">03 · Trade-offs</div>
           <h2>The wattage ladder</h2>
           <table class="fact-table">
             <thead><tr><th>PL1 / PL2</th><th>Sustained temp</th><th>What it costs</th></tr></thead>
             <tbody>
-              <tr><td class="val">125 W <span class="pill ok">this box</span></td><td>~75 °C</td><td>—</td></tr>
-              <tr><td class="val">80 W</td><td>~64 °C</td><td>~95% performance — the quiet-compromise sweet spot</td></tr>
-              <tr><td class="val">60 W</td><td>~55 °C</td><td>Prefill 15–25% slower; decode loses ~1–1.5 tok/s; all-core clocks drop ~0.8–1.2 GHz</td></tr>
+              <tr><td class="val">60 W <span class="pill ok">this box</span></td><td>~55 °C</td><td>Prefill 15–25% slower than 125 W; decode loses ~1–1.5 tok/s; all-core clocks ~0.8–1.2 GHz below — accepted: the speeds hold up in practice</td></tr>
+              <tr><td class="val">80 W</td><td>~64 °C</td><td>~95% of 125 W performance — the step back up if prefill ever matters more</td></tr>
+              <tr><td class="val">125 W</td><td>~75 °C</td><td>Stock ceiling; full prefill speed</td></tr>
             </tbody>
           </table>
-          <p>The last ~10% of clock speed costs a disproportionate amount of wattage, and because decode is bandwidth-bound most of the cut lands on prefill, not token generation. 125 W stays until silence matters more than prefill.</p>
+          <p>The last ~10% of clock speed costs a disproportionate amount of wattage, and because decode is bandwidth-bound most of the cut lands on prefill, not token generation. This box settled at 60 W: the prefill tax is real but small in practice, and the thermals buy a near-silent long-run machine.</p>
         </div>
         <aside class="evidence-margin">
           <div class="em-label">Flat then steep</div>
@@ -269,7 +249,7 @@ document.documentElement.setAttribute('data-theme',t);})();
 
       <section class="body-section" id="verify">
         <div class="bs-main">
-          <div class="bs-kicker">05 · Verify</div>
+          <div class="bs-kicker">04 · Verify</div>
           <h2>Verify</h2>
           <p>Four reads prove the whole setup. Ticks persist in this browser.</p>
           <div class="question-panel">
@@ -277,7 +257,7 @@ document.documentElement.setAttribute('data-theme',t);})();
             <p class="qp-sub">Each read covers a different layer: memory, idle, load, stability.</p>
             <div class="check-row"><input type="checkbox" id="ck1" data-ck><label for="ck1">Task Manager reads 6000 MHz and CPU-Z shows controller 1500 MHz (Gear 2)</label></div>
             <div class="check-row"><input type="checkbox" id="ck2" data-ck><label for="ck2">HWiNFO idle package power sits at 5–15 W (C-states and C10 live)</label></div>
-            <div class="check-row"><input type="checkbox" id="ck3" data-ck><label for="ck3">Long llama.cpp run caps at PL with temps in the 60–75 °C band</label></div>
+            <div class="check-row"><input type="checkbox" id="ck3" data-ck><label for="ck3">Long llama.cpp run caps at PL with temps in the mid-50s °C band</label></div>
             <div class="check-row"><input type="checkbox" id="ck4" data-ck><label for="ck4">No all-core crash at the chosen offset (crash → back one step, re-run)</label></div>
             <p class="qp-progress" id="ck-prog">0 of 4 done</p>
           </div>
